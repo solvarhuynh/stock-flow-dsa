@@ -10,6 +10,7 @@ import stockflow.shared.JsonUtils;
  */
 public class DemoCli {
     public static void main(String[] args) throws Exception {
+        stockflow.shared.DataGenerator.ensureDefaultSamples();
         if (args.length == 0) {
             System.out.println("Cách dùng: DemoCli <m1|m2|m3|m4> [input.json]");
             System.out.println("Thành viên:");

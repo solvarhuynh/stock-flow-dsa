@@ -36,21 +36,21 @@ public class StockFlowServer {
     public static List<Map<String, Object>> getModuleRegistry() {
         return List.of(
                 moduleInfo("m1", "24133903", "Huỳnh Trung Nghĩa",
-                        "Product Management & Hash Table",
+                        "Core Product Management, Data Consistency & Performance Optimization",
                         "backend/members/m1-trung-nghia",
-                        "backend/members/m1-trung-nghia/stockflow/members/m1/M1Demo.java"),
+                        "backend/members/m1-trung-nghia/M1Demo.java"),
                 moduleInfo("m2", "25110210", "Huỳnh Thanh Huy",
                         "Search Engine & AVL Tree",
                         "backend/members/m2-thanh-huy",
-                        "backend/members/m2-thanh-huy/stockflow/members/m2/M2Demo.java"),
+                        "backend/members/m2-thanh-huy/M2Demo.java"),
                 moduleInfo("m3", "25110211", "Lê Quang Huy",
                         "Inventory Transactions & Stack",
                         "backend/members/m3-quang-huy",
-                        "backend/members/m3-quang-huy/stockflow/members/m3/M3Demo.java"),
+                        "backend/members/m3-quang-huy/M3Demo.java"),
                 moduleInfo("m4", "25110244", "Phùng Anh Khôi",
                         "Stock Alerts, Min Heap & Integration",
                         "backend/members/m4-anh-khoi",
-                        "backend/members/m4-anh-khoi/stockflow/members/m4/M4Demo.java")
+                        "backend/members/m4-anh-khoi/M4Demo.java")
         );
     }
 
@@ -73,6 +73,9 @@ public class StockFlowServer {
         Path sampleDir = Path.of(sampleEnv != null && !sampleEnv.isBlank() ? sampleEnv : "backend/data/sample");
         Path workDir = Path.of(workEnv != null && !workEnv.isBlank() ? workEnv : "backend/data/local");
 
+        if (sampleEnv == null || sampleEnv.isBlank()) {
+            stockflow.shared.DataGenerator.ensureDefaultSamples();
+        }
         InventoryService inventoryService = new InventoryService(sampleDir, workDir);
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         server.setExecutor(Executors.newFixedThreadPool(8));
