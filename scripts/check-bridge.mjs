@@ -112,7 +112,7 @@ try {
   assert.equal(dashboard.totalProducts, 10000);
 
   // 4. Product Lookup (Hash Table O(1) + hashValue % capacity == bucketIndex)
-  const sampleSku = "PRD-CMCX-R837344";
+  const sampleSku = dashboard.topLowestStock[0].sku;
   const lookup = await app("product_lookup", { sku: sampleSku });
   assert.equal(lookup.product.sku, sampleSku);
   const hashSnap = await app("hash_snapshot", { limit: 12, key: sampleSku });
@@ -125,7 +125,7 @@ try {
   await app("product_create", {
     sku: "SF-BRIDGE-01",
     name: "Sản phẩm kiểm thử API",
-    category: "Electronics",
+    category: "Điện tử",
     price: 350000,
     stock: 15,
     reorderLevel: 5,
@@ -147,13 +147,30 @@ try {
   assert.equal(undoRes.product.stock, 20);
   assert.equal((await app("revenue_daily")).summary.totalRevenue, revBefore);
 
-  // 7. Alerts, Top K, Visualizers, Monthly Revenue
+  // 7. Alerts, Top K, Visualizers, Consistency Check, Rehash Demo, Monthly Revenue
   assert.ok((await app("low_stock")).totalAlertCount > 0);
   assert.equal((await app("top_low_stock", { k: 5 })).items.length, 5);
+  assert.equal((await app("consistency_check")).consistent, true);
+  const rehashDemo = await app("hash_rehash_demo");
+  assert.equal(rehashDemo.beforeRehash.capacity, 4);
+  assert.equal(rehashDemo.afterRehash.capacity, 11);
+  // Isolated Hash Table sandbox triggers rehash without mutating real 10,000 inventory
+  const sbReset = await app("hash_sandbox", { op: "reset" });
+  assert.equal(sbReset.snapshot.capacity, 4);
+  const sbInsert = await app("hash_sandbox", { op: "insert", sku: "SB-TEST-1", name: "Sandbox Item", price: 100000 });
+  assert.equal(sbInsert.rehashed, true);
+  assert.equal(sbInsert.snapshot.capacity, 11);
+  assert.equal((await app("product_lookup", { sku: "SB-TEST-1" })).product, null);
   assert.ok((await app("avl_snapshot", { maxDepth: 4 })).nodes.length > 0);
   assert.ok((await app("heap_snapshot", { maxNodes: 15 })).nodes.length > 0);
   assert.ok((await app("stack_snapshot", { limit: 10 })).items.length > 0);
   assert.ok((await app("revenue_monthly")).series.length > 0);
+
+  // 7b. M1 deep Hash Table benchmark (Linear vs Binary vs Hash Table)
+  const m1Bench = await app("hash_benchmark_m1", { sizes: [100, 1000], iterations: 5, warmup: true });
+  assert.equal(m1Bench.scalingComparison.length, 2);
+  assert.equal(m1Bench.loadFactorImpact.length, 4);
+  assert.equal(m1Bench.keyDistributionImpact.length, 3);
 
   // 8. Benchmark API (all 4 operations)
   for (const operation of ["hash_lookup", "avl_range", "heap_peek", "heap_topk"]) {
