@@ -4,11 +4,19 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import stockflow.shared.Product;
 
 /**
  * Custom Separate Chaining Hash Table for O(1) average product lookup by SKU.
  * Built without java.util.HashMap.
+ *
+ * Features:
+ * - Custom 63-bit djb2 hash function
+ * - Separate chaining collision resolution
+ * - Dynamic resizing & rehashing when load factor exceeds threshold
+ * - Strict duplicate SKU check (insertIfAbsent) and explicit update
+ * - Detailed collision, chain-length distribution, and before/after rehash metrics
  *
  * Member: M1 - Huynh Trung Nghia (24133903)
  */
@@ -52,7 +60,7 @@ public class ProductHashTable {
             this.bucketSize = bucketSize;
             this.comparisons = comparisons;
             this.elapsedMs = elapsedMs;
-            this.complexity = "O(1) trung bình";
+            this.complexity = "O(1) trung bình (O(n) xấu nhất)";
             this.found = found;
         }
 
@@ -80,21 +88,59 @@ public class ProductHashTable {
         }
     }
 
+    public static final class RehashRecord {
+        public final int rehashIndex;
+        public final int oldCapacity;
+        public final int newCapacity;
+        public final int sizeAtRehash;
+        public final double loadFactorBefore;
+        public final double loadFactorAfter;
+
+        public RehashRecord(
+                int rehashIndex,
+                int oldCapacity,
+                int newCapacity,
+                int sizeAtRehash) {
+            this.rehashIndex = rehashIndex;
+            this.oldCapacity = oldCapacity;
+            this.newCapacity = newCapacity;
+            this.sizeAtRehash = sizeAtRehash;
+            this.loadFactorBefore = round4((double) sizeAtRehash / oldCapacity);
+            this.loadFactorAfter = round4((double) sizeAtRehash / newCapacity);
+        }
+
+        public Map<String, Object> toMap() {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("rehashIndex", rehashIndex);
+            map.put("oldCapacity", oldCapacity);
+            map.put("newCapacity", newCapacity);
+            map.put("sizeAtRehash", sizeAtRehash);
+            map.put("loadFactorBefore", loadFactorBefore);
+            map.put("loadFactorAfter", loadFactorAfter);
+            return map;
+        }
+    }
+
     private Entry[] buckets;
     private int size;
     private final double loadFactorThreshold;
     private int rehashCount;
+    private RehashRecord lastRehash;
 
     public ProductHashTable() {
         this(DEFAULT_INITIAL_CAPACITY, DEFAULT_LOAD_FACTOR_THRESHOLD);
     }
 
     public ProductHashTable(int initialCapacity, double loadFactorThreshold) {
+        if (loadFactorThreshold <= 0.0) {
+            throw new IllegalArgumentException("Load factor threshold phải lớn hơn 0.");
+        }
         int cap = Math.max(4, initialCapacity);
         this.buckets = new Entry[cap];
         this.size = 0;
         this.loadFactorThreshold = loadFactorThreshold;
         this.rehashCount = 0;
+        this.lastRehash = null;
     }
 
     /**
@@ -106,7 +152,7 @@ public class ProductHashTable {
 
     /**
      * Custom 63-bit non-negative djb2 hash function.
-     * Returns a non-negative long so (hashValue % capacity) directly gives the bucket index.
+     * Non-negative output guarantees (hash % capacity) directly yields a valid bucket index.
      */
     public static long computeHash(String key) {
         long hash = 5381L;
@@ -121,17 +167,44 @@ public class ProductHashTable {
     }
 
     /**
-     * Inserts or updates a product keyed by its normalized SKU.
-     * Triggers rehash when (size + 1) / capacity exceeds loadFactorThreshold.
+     * Inserts a new product ONLY if its SKU does not already exist.
+     * Returns true if inserted, false if duplicate SKU already exists.
+     */
+    public boolean insertIfAbsent(Product product) {
+        validateProductKey(product);
+        String key = normalizeKey(product.getSku());
+        if (containsKey(key)) {
+            return false;
+        }
+        put(product);
+        return true;
+    }
+
+    /**
+     * Updates an existing product by SKU. Returns true if found and updated, false otherwise.
+     */
+    public boolean update(Product product) {
+        validateProductKey(product);
+        String key = normalizeKey(product.getSku());
+        int idx = bucketIndexFor(computeHash(key), buckets.length);
+        Entry current = buckets[idx];
+        while (current != null) {
+            if (current.key.equals(key)) {
+                current.value = product;
+                return true;
+            }
+            current = current.next;
+        }
+        return false;
+    }
+
+    /**
+     * Inserts or replaces a product keyed by its normalized SKU.
+     * Automatically expands capacity and rehashes when (size + 1) / capacity > loadFactorThreshold.
      */
     public Product put(Product product) {
-        if (product == null || product.getSku() == null || product.getSku().trim().isEmpty()) {
-            throw new IllegalArgumentException("SKU không được rỗng.");
-        }
+        validateProductKey(product);
         String key = normalizeKey(product.getSku());
-        if ((double) (size + 1) / buckets.length > loadFactorThreshold) {
-            rehash(buckets.length * 2 + 1);
-        }
         int idx = bucketIndexFor(computeHash(key), buckets.length);
         Entry current = buckets[idx];
         while (current != null) {
@@ -142,13 +215,23 @@ public class ProductHashTable {
             }
             current = current.next;
         }
+        if ((double) (size + 1) / buckets.length > loadFactorThreshold) {
+            rehash(nextPrime(buckets.length * 2 + 1));
+            idx = bucketIndexFor(computeHash(key), buckets.length);
+        }
         buckets[idx] = new Entry(key, product, buckets[idx]);
         size++;
         return null;
     }
 
+    private static void validateProductKey(Product product) {
+        if (product == null || product.getSku() == null || product.getSku().trim().isEmpty()) {
+            throw new IllegalArgumentException("SKU không được rỗng.");
+        }
+    }
+
     /**
-     * Average O(1) lookup by SKU.
+     * Average O(1) lookup by SKU; worst-case O(n) if all keys collide into one bucket.
      */
     public Product get(String sku) {
         if (sku == null || sku.trim().isEmpty()) {
@@ -167,7 +250,7 @@ public class ProductHashTable {
     }
 
     /**
-     * Lookup by SKU that also records hash value, bucket index, comparisons, and elapsed time.
+     * Lookup by SKU that also records hash value, bucket index, chain length, comparisons, and latency.
      */
     public LookupResult getWithTrace(String sku) {
         String key = normalizeKey(sku);
@@ -196,7 +279,7 @@ public class ProductHashTable {
                 idx,
                 chainLength,
                 comparisons,
-                Math.round(elapsedMs * 10000.0) / 10000.0,
+                round4(elapsedMs),
                 found != null);
         return new LookupResult(found, trace);
     }
@@ -232,7 +315,11 @@ public class ProductHashTable {
         return null;
     }
 
+    /**
+     * Reallocates bucket array and re-distributes all entries in O(n) time.
+     */
     private void rehash(int newCapacity) {
+        int oldCapacity = buckets.length;
         Entry[] oldBuckets = buckets;
         Entry[] newBuckets = new Entry[newCapacity];
         for (Entry head : oldBuckets) {
@@ -247,12 +334,35 @@ public class ProductHashTable {
         }
         buckets = newBuckets;
         rehashCount++;
+        lastRehash = new RehashRecord(rehashCount, oldCapacity, newCapacity, size);
+    }
+
+    /**
+     * Picks the smallest prime >= target so capacity is coprime with djb2's multiplier (33)
+     * and decimal SKU patterns, reducing bucket clustering.
+     */
+    private static int nextPrime(int target) {
+        int candidate = Math.max(5, target % 2 == 0 ? target + 1 : target);
+        while (!isPrime(candidate)) {
+            candidate += 2;
+        }
+        return candidate;
+    }
+
+    private static boolean isPrime(int n) {
+        if (n < 2) return false;
+        if (n % 2 == 0) return n == 2;
+        for (int d = 3; (long) d * d <= n; d += 2) {
+            if (n % d == 0) return false;
+        }
+        return true;
     }
 
     public void clear() {
         buckets = new Entry[DEFAULT_INITIAL_CAPACITY];
         size = 0;
         rehashCount = 0;
+        lastRehash = null;
     }
 
     public int size() {
@@ -261,6 +371,10 @@ public class ProductHashTable {
 
     public int capacity() {
         return buckets.length;
+    }
+
+    public double getLoadFactorThreshold() {
+        return loadFactorThreshold;
     }
 
     public boolean isEmpty() {
@@ -273,6 +387,10 @@ public class ProductHashTable {
 
     public int getRehashCount() {
         return rehashCount;
+    }
+
+    public RehashRecord getLastRehash() {
+        return lastRehash;
     }
 
     public int getCollisionBucketsCount() {
@@ -288,12 +406,7 @@ public class ProductHashTable {
     public int getCollisionEntriesCount() {
         int collisions = 0;
         for (Entry head : buckets) {
-            int len = 0;
-            Entry current = head;
-            while (current != null) {
-                len++;
-                current = current.next;
-            }
+            int len = chainLength(head);
             if (len > 1) {
                 collisions += (len - 1);
             }
@@ -304,17 +417,17 @@ public class ProductHashTable {
     public int getMaxChainLength() {
         int max = 0;
         for (Entry head : buckets) {
-            int len = 0;
-            Entry current = head;
-            while (current != null) {
-                len++;
-                current = current.next;
-            }
+            int len = chainLength(head);
             if (len > max) {
                 max = len;
             }
         }
         return max;
+    }
+
+    public double getAverageNonEmptyChainLength() {
+        int used = getUsedBucketsCount();
+        return used == 0 ? 0.0 : round4((double) size / used);
     }
 
     public int getUsedBucketsCount() {
@@ -325,6 +438,32 @@ public class ProductHashTable {
             }
         }
         return used;
+    }
+
+    /**
+     * Returns bucket chain-length histogram: chainLength -> number of buckets.
+     */
+    public Map<String, Integer> getChainLengthDistribution() {
+        Map<Integer, Integer> counts = new TreeMap<>();
+        for (Entry head : buckets) {
+            int len = chainLength(head);
+            counts.put(len, counts.getOrDefault(len, 0) + 1);
+        }
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Integer> e : counts.entrySet()) {
+            out.put(String.valueOf(e.getKey()), e.getValue());
+        }
+        return out;
+    }
+
+    private static int chainLength(Entry head) {
+        int len = 0;
+        Entry current = head;
+        while (current != null) {
+            len++;
+            current = current.next;
+        }
+        return len;
     }
 
     public List<Product> values() {
@@ -340,8 +479,15 @@ public class ProductHashTable {
     }
 
     /**
+     * Captures all buckets (for small tables such as the before/after rehash inspector).
+     */
+    public Map<String, Object> getFullSnapshot() {
+        return getSnapshot(buckets.length, "");
+    }
+
+    /**
      * Returns bucket snapshot for the Hash Table visualizer, prioritizing the focused SKU's bucket
-     * and buckets containing collisions so the user can inspect collision chaining directly.
+     * and buckets containing collisions so collision chaining is directly inspectable.
      */
     public Map<String, Object> getSnapshot(int limit, String focusSku) {
         int safeLimit = Math.max(1, Math.min(limit, 64));
@@ -353,22 +499,24 @@ public class ProductHashTable {
             focusBucket = bucketIndexFor(computeHash(key), buckets.length);
             selectedIndices.add(focusBucket);
         }
-        // First add some colliding buckets so collisions are visible
-        for (int i = 0; i < buckets.length && selectedIndices.size() < safeLimit; i++) {
-            if (i == focusBucket) {
-                continue;
+
+        if (buckets.length <= safeLimit) {
+            for (int i = 0; i < buckets.length; i++) {
+                if (!selectedIndices.contains(i)) {
+                    selectedIndices.add(i);
+                }
             }
-            if (buckets[i] != null && buckets[i].next != null) {
-                selectedIndices.add(i);
+        } else {
+            // Prioritize colliding buckets so collisions are always visible on large tables
+            for (int i = 0; i < buckets.length && selectedIndices.size() < safeLimit; i++) {
+                if (i != focusBucket && buckets[i] != null && buckets[i].next != null) {
+                    selectedIndices.add(i);
+                }
             }
-        }
-        // Then fill remaining slots with non-empty buckets (or empty if table is small)
-        for (int i = 0; i < buckets.length && selectedIndices.size() < safeLimit; i++) {
-            if (i == focusBucket || selectedIndices.contains(i)) {
-                continue;
-            }
-            if (buckets[i] != null || buckets.length <= safeLimit) {
-                selectedIndices.add(i);
+            for (int i = 0; i < buckets.length && selectedIndices.size() < safeLimit; i++) {
+                if (i != focusBucket && !selectedIndices.contains(i) && buckets[i] != null) {
+                    selectedIndices.add(i);
+                }
             }
         }
         selectedIndices.sort(Integer::compareTo);
@@ -383,11 +531,13 @@ public class ProductHashTable {
                 item.put("name", current.value.getName());
                 item.put("price", current.value.getPrice());
                 item.put("stock", current.value.getStock());
+                item.put("hashValue", Long.toString(computeHash(current.key)));
                 entries.add(item);
                 current = current.next;
             }
             Map<String, Object> bView = new LinkedHashMap<>();
             bView.put("index", idx);
+            bView.put("chainLength", entries.size());
             bView.put("collision", entries.size() > 1);
             bView.put("entries", entries);
             bucketViews.add(bView);
@@ -396,15 +546,23 @@ public class ProductHashTable {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("size", size);
         snapshot.put("capacity", buckets.length);
-        snapshot.put("loadFactor", Math.round(loadFactor() * 10000.0) / 10000.0);
+        snapshot.put("loadFactor", round4(loadFactor()));
         snapshot.put("loadFactorThreshold", loadFactorThreshold);
         snapshot.put("usedBuckets", getUsedBucketsCount());
+        snapshot.put("emptyBuckets", buckets.length - getUsedBucketsCount());
         snapshot.put("collisionBuckets", getCollisionBucketsCount());
         snapshot.put("collisionEntries", getCollisionEntriesCount());
         snapshot.put("maxChainLength", getMaxChainLength());
+        snapshot.put("avgNonEmptyChainLength", getAverageNonEmptyChainLength());
+        snapshot.put("chainDistribution", getChainLengthDistribution());
         snapshot.put("rehashCount", rehashCount);
+        snapshot.put("lastRehash", lastRehash == null ? null : lastRehash.toMap());
         snapshot.put("focusBucket", focusBucket);
         snapshot.put("buckets", bucketViews);
         return snapshot;
+    }
+
+    private static double round4(double v) {
+        return Math.round(v * 10_000.0) / 10_000.0;
     }
 }
