@@ -1,26 +1,13 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  Boxes,
-  CircleSlash,
-  Coins,
-  Layers,
-  PackagePlus,
-  TriangleAlert,
-  Warehouse,
-} from "lucide-react";
-import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/basic";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Boxes, Coins, PackagePlus, TriangleAlert, Warehouse } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PageHeader } from "@/components/layout/PageHeader";
-import {
-  StockStatusBadge,
-  TransactionStatusBadge,
-  TransactionTypeBadge,
-} from "@/components/common/badges";
+import { StockStatusBadge, TransactionTypeBadge } from "@/components/common/badges";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/common/states";
-import { inventoryApi } from "@/services/api";
+import { AlgorithmGuide } from "@/components/common/AlgorithmGuide";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/basic";
+import { inventoryApi, reportApi } from "@/services/api";
 import { formatDateTime, formatNumber, formatVnd, formatVndCompact } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
@@ -28,266 +15,138 @@ export const Route = createFileRoute("/")({
   component: DashboardPage,
 });
 
-function KpiCard({
-  label,
-  value,
-  hint,
-  icon: Icon,
-  tooltip,
-  badge,
-  link,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  icon: typeof Boxes;
-  tooltip: string;
-  badge?: string;
-  link?: { to: string; label: string };
-}) {
-  return (
-    <article className="surface-card min-w-0 overflow-hidden p-4">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
-        <div className="min-w-0">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <p className="cursor-help truncate text-xs font-medium text-muted-foreground">{label}</p>
-            </TooltipTrigger>
-            <TooltipContent>{tooltip}</TooltipContent>
-          </Tooltip>
-          <p className="mt-2 truncate text-[22px] leading-none font-semibold tracking-[-0.03em] text-slate-950 tnum sm:text-[26px]">
-            {value}
-          </p>
-        </div>
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-primary/8 text-primary">
-          <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
-        </span>
-      </div>
-      <div className="mt-4 flex min-h-5 flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-        <span className="truncate">{hint}</span>
-        {badge ? (
-          <Badge className="border-destructive/30 bg-destructive/10 text-destructive">{badge}</Badge>
-        ) : null}
-        {link ? (
-          <Link to={link.to} className="ml-auto font-medium text-primary hover:underline">
-            {link.label}
-          </Link>
-        ) : null}
-      </div>
-    </article>
-  );
-}
-
 function DashboardPage() {
-  const navigate = useNavigate();
-  const summary = useQuery({
-    queryKey: ["dashboard"],
-    queryFn: () => inventoryApi.getDashboard(),
-  });
+  const summary = useQuery({ queryKey: ["dashboard"], queryFn: inventoryApi.getDashboard });
+  const revenue = useQuery({ queryKey: ["revenue", "daily"], queryFn: reportApi.getDailyRevenue });
 
-  if (summary.isPending) {
-    return (
-      <div className="space-y-5">
-        <PageHeader title="Tổng quan kho hàng StockFlow" />
-        <LoadingBlock rows={6} />
-      </div>
-    );
-  }
-
-  if (summary.isError) {
-    return (
-      <div className="space-y-5">
-        <PageHeader title="Tổng quan kho hàng StockFlow" />
-        <ErrorState onRetry={() => summary.refetch()} />
-      </div>
-    );
-  }
+  if (summary.isPending) return <div className="space-y-6"><PageHeader title="Tổng quan kho hàng" /><LoadingBlock rows={6} /></div>;
+  if (summary.isError) return <div className="space-y-6"><PageHeader title="Tổng quan kho hàng" /><ErrorState onRetry={() => summary.refetch()} /></div>;
 
   const d = summary.data;
+  const healthy = Math.max(0, d.totalProducts - d.lowStockCount - d.outOfStockCount);
+  const states = [
+    { label: "Còn hàng", count: healthy, color: "#087f70" },
+    { label: "Sắp hết hàng", count: d.lowStockCount, color: "#d59a3d" },
+    { label: "Hết hàng", count: d.outOfStockCount, color: "#c64046" },
+  ];
+  const metrics = [
+    { label: "Sản phẩm trong kho", value: formatNumber(d.totalProducts), hint: "Mã sản phẩm đang quản lý", icon: Boxes, to: "/products" },
+    { label: "Tổng số lượng tồn", value: formatNumber(d.totalStock), hint: "Đơn vị hàng hóa", icon: Warehouse, to: "/products" },
+    { label: "Cần nhập bổ sung", value: formatNumber(d.lowStockCount + d.outOfStockCount), hint: "Sắp hết hoặc đã hết hàng", icon: TriangleAlert, to: "/alerts" },
+    { label: "Doanh thu tích lũy", value: formatVndCompact(d.totalRevenue), hint: "Từ phiếu xuất có hiệu lực", icon: Coins, to: "/reports" },
+  ];
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Tổng quan kho hàng StockFlow"
-        actions={
-          <>
-            <Button onClick={() => navigate({ to: "/transactions" })} className="gap-1.5">
-              <ArrowLeftRight className="h-4 w-4" aria-hidden />
-              Nhập / Xuất kho
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => navigate({ to: "/products" })}
-              className="gap-1.5"
-            >
-              <PackagePlus className="h-4 w-4" aria-hidden />
-              Quản lý sản phẩm
-            </Button>
-          </>
-        }
-      />
+    <div className="space-y-6">
+      <PageHeader title="Tổng quan kho hàng" actions={
+        <Link to="/transactions" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary/90">
+          <PackagePlus className="size-4" aria-hidden /> Tạo phiếu nhập / xuất
+        </Link>
+      } />
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <KpiCard
-          label="Tổng sản phẩm"
-          value={formatNumber(d.totalProducts)}
-          hint={`Load factor: ${d.dsaHealth.hashLoadFactor}`}
-          icon={Boxes}
-          tooltip="Tổng số mã SKU đang lưu trong ProductHashTable."
-          link={{ to: "/products", label: "Danh mục" }}
-        />
-        <KpiCard
-          label="Tổng tồn kho"
-          value={formatNumber(d.totalStock)}
-          hint={`Giá trị kho: ${formatVndCompact(d.totalInventoryValue)}`}
-          icon={Warehouse}
-          tooltip="Tổng số lượng đơn vị hàng tồn và tổng giá trị hàng tồn kho hiện tại."
-          link={{ to: "/reports", label: "Chi tiết" }}
-        />
-        <KpiCard
-          label="Sắp hết hàng"
-          value={formatNumber(d.lowStockCount)}
-          hint="Tồn kho ≤ ngưỡng reorderLevel"
-          icon={TriangleAlert}
-          tooltip="Sản phẩm còn hàng nhưng đã chạm ngưỡng cần nhập bổ sung."
-          badge={d.lowStockCount > 0 ? "Cần chú ý" : undefined}
-          link={{ to: "/alerts", label: "Cảnh báo" }}
-        />
-        <KpiCard
-          label="Hết hàng"
-          value={formatNumber(d.outOfStockCount)}
-          hint={`Min Heap root: ${d.dsaHealth.heapMinSku || "—"} (${d.dsaHealth.heapMinStock})`}
-          icon={CircleSlash}
-          tooltip="Sản phẩm có tồn kho bằng 0."
-          badge={d.outOfStockCount > 0 ? "Ưu tiên nhập" : undefined}
-          link={{ to: "/alerts", label: "Xem ngay" }}
-        />
-        <KpiCard
-          label="Doanh thu tích lũy"
-          value={formatVndCompact(d.totalRevenue)}
-          hint={`Đã xuất ${formatNumber(d.totalOutQuantity)} SP · Nhập ${formatNumber(d.totalInQuantity)} SP`}
-          icon={Coins}
-          tooltip="Tổng doanh thu từ các giao dịch XUẤT (OUT) ở trạng thái ACTIVE theo giá bán tại thời điểm giao dịch."
-          link={{ to: "/reports", label: "Báo cáo" }}
-        />
-        <KpiCard
-          label="Trạng thái 4 cấu trúc DSA"
-          value={`AVL h=${d.dsaHealth.avlHeight}`}
-          hint={`Hash: ${d.dsaHealth.hashKeys} · Heap: ${d.dsaHealth.heapNodes} · Stack: ${d.dsaHealth.stackSize}`}
-          icon={Layers}
-          tooltip="Tất cả 4 cấu trúc tự cài đặt bằng Java 17 luôn đồng bộ theo từng thao tác."
-          link={{ to: "/visualizer", label: "Trực quan" }}
-        />
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Số liệu tổng quan">
+        {metrics.map((metric) => (
+          <Link key={metric.label} to={metric.to} className="surface-card group p-4 sm:p-5 transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-ring">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs sm:text-sm text-muted-foreground">{metric.label}</span>
+              <metric.icon className="size-5 text-primary" strokeWidth={1.7} aria-hidden />
+            </div>
+            <p className="mt-3 text-2xl sm:text-[32px] leading-tight font-semibold tracking-tight text-[#173b47] tnum">{metric.value}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{metric.hint}</p>
+          </Link>
+        ))}
       </section>
 
       <div className="grid gap-5 xl:grid-cols-12">
-        <section className="surface-card p-5 xl:col-span-5">
-          <div className="flex items-center justify-between gap-2">
+        <section className="surface-card p-5 sm:p-6 xl:col-span-8">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold">Top 5 tồn kho thấp nhất (Min Heap)</h2>
-              <p className="text-xs text-muted-foreground">
-                Lấy trực tiếp từ StockMinHeap — O(k log k), không làm thay đổi heap chính.
-              </p>
+              <h2 className="text-lg font-semibold">Doanh thu theo ngày</h2>
+              <p className="mt-1 text-sm text-muted-foreground">24 kỳ gần nhất có giao dịch</p>
             </div>
-            <Link
-              to="/alerts"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              Tất cả <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
+            <Link to="/reports" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">Xem báo cáo <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
+          {revenue.isPending ? <LoadingBlock className="mt-6" rows={4} /> : revenue.isError ? <ErrorState onRetry={() => revenue.refetch()} /> : revenue.data.series.length === 0 ? <EmptyState title="Chưa có doanh thu" description="Tạo phiếu xuất hàng để bắt đầu theo dõi." /> : (
+            <div className="mt-6 h-64 min-w-0" role="img" aria-label="Biểu đồ doanh thu theo ngày, số liệu chi tiết tại trang Báo cáo">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={revenue.data.series.slice(-24)} margin={{ left: 2, right: 12, top: 5, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke="#e0e8e9" strokeDasharray="4 4" />
+                  <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fontSize: 11 }} tickFormatter={(value: string) => value.slice(5)} minTickGap={30} dy={8} />
+                  <YAxis width={65} axisLine={false} tickLine={false} tick={{ fontSize: 11 }} tickFormatter={(value) => formatVndCompact(Number(value))} />
+                  <Tooltip formatter={(value) => [formatVnd(Number(value)), "Doanh thu"]} contentStyle={{ borderRadius: 10, borderColor: "#e0e8e9" }} />
+                  <Area type="monotone" dataKey="revenue" stroke="#087f70" strokeWidth={2.5} fill="#d9eee6" animationDuration={400} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </section>
 
-          {d.topLowestStock.length === 0 ? (
-            <EmptyState title="Kho trống" description="Chưa có sản phẩm trong Min Heap." />
-          ) : (
+        <section className="rounded-xl bg-[#173b47] p-5 text-white sm:p-6 xl:col-span-4">
+          <Warehouse className="size-7 text-emerald-200" strokeWidth={1.5} aria-hidden />
+          <h2 className="mt-4 text-lg font-semibold">Tình trạng kho hàng</h2>
+          <p className="mt-1 text-sm text-slate-300">Giá trị tồn kho hiện tại</p>
+          <p className="mt-2 text-[28px] font-semibold tnum">{formatVndCompact(d.totalInventoryValue)}</p>
+          <div className="mt-5 flex h-3 gap-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
+            {states.map((state) => <span key={state.label} style={{ background: state.color, width: `${d.totalProducts ? state.count / d.totalProducts * 100 : 0}%` }} />)}
+          </div>
+          <dl className="mt-4 space-y-3">
+            {states.map((state) => (
+              <div key={state.label} className="flex items-center gap-2 text-sm">
+                <span className="size-2.5 rounded-full" style={{ background: state.color }} aria-hidden />
+                <dt className="text-slate-200">{state.label}</dt>
+                <dd className="ml-auto font-semibold tnum">{formatNumber(state.count)}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link to="/alerts" className="mt-5 inline-flex items-center gap-2 border-b border-white/30 pb-1 text-sm font-medium text-emerald-100">Kiểm tra hàng cần nhập <ArrowRight className="size-4" aria-hidden /></Link>
+        </section>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-12">
+        <section className="surface-card p-5 sm:p-6 xl:col-span-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">Tồn kho thấp nhất</h2>
+            <Link to="/alerts" className="text-sm font-semibold text-primary">Xem tất cả</Link>
+          </div>
+          {d.topLowestStock.length === 0 ? <EmptyState title="Kho đang trống" description="Thêm sản phẩm để theo dõi tồn kho." /> : (
             <div className="mt-4 divide-y divide-border">
-              {d.topLowestStock.map((p, idx) => (
-                <div key={p.sku} className="flex items-center justify-between gap-3 py-2.5">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-muted-foreground">#{idx + 1}</span>
-                      <Link
-                        to="/products"
-                        search={{ sku: p.sku }}
-                        className="font-mono text-xs font-semibold text-primary hover:underline"
-                      >
-                        {p.sku}
-                      </Link>
-                      <StockStatusBadge status={p.status} />
-                    </div>
-                    <p className="mt-0.5 truncate text-sm text-slate-800">{p.name}</p>
+              {d.topLowestStock.map((product) => (
+                <Link key={product.sku} to="/products" search={{ sku: product.sku }} className="flex items-center gap-3 py-4 hover:bg-muted/50">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary"><Boxes className="size-5" aria-hidden /></div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{product.name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{product.sku}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-bold text-slate-950 tnum">
-                      {formatNumber(p.stock)}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground tnum">
-                      ngưỡng {formatNumber(p.reorderLevel)}
-                    </p>
+                    <p className="mb-1 text-base font-semibold tnum">{formatNumber(product.stock)} <span className="text-xs font-normal text-muted-foreground">còn lại</span></p>
+                    <StockStatusBadge status={product.status} />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
         </section>
 
-        <section className="surface-card p-5 xl:col-span-7">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-semibold">Giao dịch nhập / xuất gần đây</h2>
-              <p className="text-xs text-muted-foreground">
-                Tổng {formatNumber(d.totalTransactions)} giao dịch · Stack hoàn tác có{" "}
-                {formatNumber(d.dsaHealth.stackSize)} mục.
-              </p>
-            </div>
-            <Link
-              to="/transactions"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              Xem lịch sử <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
+        <section className="surface-card min-w-0 p-5 sm:p-6 xl:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">Hoạt động gần đây</h2>
+            <Link to="/transactions" className="text-sm font-semibold text-primary">Xem lịch sử</Link>
           </div>
-
-          {d.recentTransactions.length === 0 ? (
-            <EmptyState
-              title="Chưa có giao dịch"
-              description="Thực hiện nhập hoặc xuất hàng để ghi nhận giao dịch."
-            />
-          ) : (
-            <div className="mt-4 overflow-x-auto rounded-md border border-border">
-              <Table className="min-w-[600px]">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Mã GD</TableHead>
-                    <TableHead>SKU</TableHead>
-                    <TableHead>Loại</TableHead>
-                    <TableHead className="text-right">SL</TableHead>
-                    <TableHead className="text-right">Thành tiền</TableHead>
-                    <TableHead>Trạng thái</TableHead>
-                    <TableHead>Thời gian</TableHead>
-                  </TableRow>
-                </TableHeader>
+          <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1"><ArrowDownLeft className="size-4 text-primary" aria-hidden /> Đã nhập {formatNumber(d.totalInQuantity)}</span>
+            <span className="inline-flex items-center gap-1"><ArrowUpRight className="size-4 text-blue-600" aria-hidden /> Đã xuất {formatNumber(d.totalOutQuantity)}</span>
+          </div>
+          {d.recentTransactions.length === 0 ? <EmptyState title="Chưa có giao dịch" description="Tạo phiếu nhập hoặc xuất để ghi nhận hoạt động." /> : (
+            <div className="mt-4 overflow-x-auto">
+              <Table className="min-w-[510px]">
+                <TableHeader><TableRow><TableHead>Giao dịch / Sản phẩm</TableHead><TableHead>Loại</TableHead><TableHead className="text-right">Số lượng</TableHead><TableHead className="text-right">Thành tiền</TableHead></TableRow></TableHeader>
                 <TableBody>
                   {d.recentTransactions.map((tx) => (
                     <TableRow key={tx.id}>
-                      <TableCell className="font-mono text-xs">{tx.id}</TableCell>
-                      <TableCell className="font-mono text-xs font-medium">{tx.sku}</TableCell>
-                      <TableCell>
-                        <TransactionTypeBadge type={tx.type} />
-                      </TableCell>
-                      <TableCell className="text-right font-semibold tnum">
-                        {tx.type === "IN" ? "+" : "-"}
-                        {formatNumber(tx.quantity)}
-                      </TableCell>
-                      <TableCell className="text-right text-xs tnum">
-                        {formatVnd(tx.totalAmount)}
-                      </TableCell>
-                      <TableCell>
-                        <TransactionStatusBadge status={tx.status} />
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {formatDateTime(tx.createdAt)}
-                      </TableCell>
+                      <TableCell><p className="max-w-60 truncate font-medium">{tx.productName}</p><p className="mt-1 text-xs text-muted-foreground">{tx.id} · {formatDateTime(tx.createdAt)}</p></TableCell>
+                      <TableCell><TransactionTypeBadge type={tx.type} /></TableCell>
+                      <TableCell className="text-right font-semibold tnum">{tx.type === "IN" ? "+" : "−"}{formatNumber(tx.quantity)}</TableCell>
+                      <TableCell className="text-right tnum">{formatVnd(tx.totalAmount)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -296,6 +155,12 @@ function DashboardPage() {
           )}
         </section>
       </div>
+
+      <AlgorithmGuide title="Giải thích kiến trúc khi bảo vệ đồ án" steps={[
+        "Hash Table quản lý sản phẩm theo SKU. AVL sắp xếp cùng sản phẩm theo giá.",
+        "Min Heap tìm sản phẩm tồn thấp nhất. Stack ghi thứ tự hoàn tác giao dịch.",
+        "Java xử lý nghiệp vụ, lưu CSV và trả kết quả cho giao diện React.",
+      ]} complexity={`Hash có ${formatNumber(d.dsaHealth.hashKeys)} khóa · AVL cao ${d.dsaHealth.avlHeight} · Heap có ${formatNumber(d.dsaHealth.heapNodes)} nút · Stack có ${formatNumber(d.dsaHealth.stackSize)} giao dịch.`} />
     </div>
   );
 }
