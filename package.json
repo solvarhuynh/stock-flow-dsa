@@ -1,0 +1,19 @@
+{
+  "name": "stockflow-dsa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Inventory management system built with Java 17 and React, powered by custom Hash Table, AVL Tree, Min Heap, and Stack implementations.",
+  "scripts": {
+    "setup": "node scripts/stockflow.mjs setup",
+    "dev": "node scripts/stockflow.mjs dev",
+    "backend:build": "node scripts/stockflow.mjs build",
+    "backend:start": "node scripts/stockflow.mjs start",
+    "backend:test": "node scripts/stockflow.mjs test",
+    "backend:benchmark": "node scripts/stockflow.mjs benchmark",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "check:bridge": "node scripts/check-bridge.mjs",
+    "demo": "node scripts/stockflow.mjs demo"
+  }
+}
