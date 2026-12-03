@@ -1,8 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Play, RefreshCw } from "lucide-react";
+import { CheckCircle2, Play, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Button,
   Table,
@@ -26,8 +36,13 @@ export const Route = createFileRoute("/system")({
 function SystemPage() {
   const qc = useQueryClient();
   const [demoOutput, setDemoOutput] = useState<{ member: string; data: unknown } | null>(null);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const health = useQuery({ queryKey: ["health"], queryFn: () => systemApi.getHealth() });
+  const consistency = useQuery({
+    queryKey: ["consistency"],
+    queryFn: () => systemApi.checkConsistency(),
+  });
   const modules = useQuery({ queryKey: ["modules"], queryFn: () => systemApi.getModules() });
   const logs = useQuery({ queryKey: ["logs"], queryFn: () => systemApi.getLogs() });
 
@@ -35,6 +50,7 @@ function SystemPage() {
     mutationFn: () => systemApi.resetData(),
     onSuccess: () => {
       toast.success("Đã khôi phục dữ liệu mẫu ban đầu (backend/data/sample).");
+      setConfirmResetOpen(false);
       void qc.invalidateQueries();
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "Khôi phục thất bại."),
@@ -57,7 +73,7 @@ function SystemPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Hệ thống, Dữ liệu CSV & 4 Thành viên" />
+      <PageHeader title="Hệ thống và dữ liệu" />
 
       <Tabs defaultValue="members" className="space-y-4">
         <TabsList>
@@ -69,7 +85,7 @@ function SystemPage() {
         <TabsContent value="members" className="space-y-4">
           <section className="surface-card p-5">
             <h2 className="text-base font-semibold">Phân công nhóm 4 thành viên (Topic 09)</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Mỗi thành viên phụ trách một module Java độc lập trong <code className="font-mono">backend/members/</code> kèm
               demo và unit tests riêng.
             </p>
@@ -99,10 +115,10 @@ function SystemPage() {
                         </TableCell>
                         <TableCell className="font-mono text-xs">{m.studentId}</TableCell>
                         <TableCell className="font-medium">{m.name}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
+                        <TableCell className="text-sm text-muted-foreground">
                           {m.responsibility}
                         </TableCell>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
+                        <TableCell className="font-mono text-sm text-muted-foreground">
                           {m.folder}
                         </TableCell>
                         <TableCell className="text-right">
@@ -156,7 +172,17 @@ function SystemPage() {
                   size="sm"
                   variant="outline"
                   className="gap-1.5"
-                  onClick={() => resetMutation.mutate()}
+                  onClick={() => void consistency.refetch()}
+                  disabled={consistency.isFetching}
+                >
+                  <ShieldCheck className="h-4 w-4" aria-hidden />
+                  Kiểm tra nhất quán (M1)
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={() => setConfirmResetOpen(true)}
                   disabled={resetMutation.isPending}
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden />
@@ -172,25 +198,43 @@ function SystemPage() {
             ) : (
               <dl className="mt-4 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-md border border-border p-3">
-                  <dt className="text-xs text-muted-foreground">Runtime</dt>
+                  <dt className="text-sm text-muted-foreground">Runtime</dt>
                   <dd className="mt-1 font-mono text-sm font-bold">{health.data.runtime}</dd>
                 </div>
                 <div className="rounded-md border border-border p-3">
-                  <dt className="text-xs text-muted-foreground">Sản phẩm / Giao dịch</dt>
+                  <dt className="text-sm text-muted-foreground">Sản phẩm / Giao dịch</dt>
                   <dd className="mt-1 font-mono text-sm font-bold tnum">
                     {formatNumber(health.data.productCount)} /{" "}
                     {formatNumber(health.data.transactionCount)}
                   </dd>
                 </div>
                 <div className="rounded-md border border-border p-3">
-                  <dt className="text-xs text-muted-foreground">Toàn vẹn DSA</dt>
+                  <dt className="text-sm text-muted-foreground">Toàn vẹn & Nhất quán DSA</dt>
                   <dd className="mt-1 font-mono text-sm font-bold text-primary">
                     AVL: {health.data.avlBalanced ? "OK" : "ERR"} · Heap:{" "}
-                    {health.data.heapValid ? "OK" : "ERR"}
+                    {health.data.heapValid ? "OK" : "ERR"} · Sync:{" "}
+                    {health.data.consistent ? "OK" : "ERR"}
                   </dd>
                 </div>
               </dl>
             )}
+
+            {consistency.data ? (
+              <div className="mt-4 rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
+                <p className="flex items-center gap-1.5 font-semibold text-primary">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden />
+                  DataConsistencyChecker (M1):{" "}
+                  {consistency.data.consistent
+                    ? "Nhất quán hoàn toàn (0 sai lệch)"
+                    : `Phát hiện ${consistency.data.issueCount} vấn đề`}
+                </p>
+                <p className="mt-1 font-mono text-slate-600 tnum">
+                  HashTable={formatNumber(consistency.data.hashTableSize)} · AVL=
+                  {formatNumber(consistency.data.avlSize)} · MinHeap=
+                  {formatNumber(consistency.data.heapSize)}
+                </p>
+              </div>
+            ) : null}
           </section>
         </TabsContent>
 
@@ -220,6 +264,30 @@ function SystemPage() {
           </section>
         </TabsContent>
       </Tabs>
+
+      <AlertDialog open={confirmResetOpen} onOpenChange={setConfirmResetOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Khôi phục dữ liệu mẫu ban đầu?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Thao tác này sẽ ghi đè toàn bộ <code className="font-mono">backend/data/local/</code>{" "}
+              bằng 10.000 sản phẩm và 120 giao dịch gốc từ{" "}
+              <code className="font-mono">backend/data/sample/</code>. Mọi sản phẩm và giao dịch bạn
+              thêm trước đó sẽ bị xóa.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={() => resetMutation.mutate()}
+              disabled={resetMutation.isPending}
+            >
+              {resetMutation.isPending ? "Đang khôi phục…" : "Xác nhận khôi phục"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
