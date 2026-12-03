@@ -15,9 +15,9 @@ const buttonVariants = cva(
         ghost: "border-transparent hover:bg-accent hover:text-accent-foreground",
       },
       size: {
-        default: "h-9 px-3.5",
-        sm: "h-8 px-3 text-xs",
-        icon: "h-9 w-9",
+        default: "h-10 px-4",
+        sm: "h-9 px-3 text-sm",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: { variant: "default", size: "default" },
@@ -47,14 +47,10 @@ function Badge({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
 }
 
 const fieldClass =
-  "h-9 w-full rounded-md border border-input bg-white px-3 text-sm placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/15 disabled:opacity-50";
+  "h-10 w-full rounded-md border border-input bg-white px-3 text-sm placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/15 disabled:opacity-50";
 
 function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(fieldClass, className)} {...props} />;
-}
-
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return <textarea className={cn(fieldClass, "min-h-24 py-2", className)} {...props} />;
 }
 
 function Label({ className, ...props }: React.ComponentProps<"label">) {
@@ -82,26 +78,6 @@ function Checkbox({ checked = false, className, onCheckedChange, ...props }: Che
     >
       {checked ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /> : null}
     </button>
-  );
-}
-
-function Progress({
-  value = 0,
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement> & { value?: number }) {
-  const percent = Math.max(0, Math.min(100, value));
-  return (
-    <div
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      className={cn("h-2 w-full overflow-hidden rounded-full bg-primary/15", className)}
-      {...props}
-    >
-      <div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
-    </div>
   );
 }
 
@@ -133,7 +109,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead className={cn("bg-[#f7f8fa] [&_tr]:border-b", className)} {...props} />;
+  return <thead className={cn("bg-[#f4f7f7] [&_tr]:border-b", className)} {...props} />;
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
@@ -148,7 +124,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "h-10 px-4 text-left align-middle text-[11px] font-semibold tracking-[0.04em] text-muted-foreground uppercase [&:has([role=checkbox])]:pr-0",
+        "h-11 px-4 text-left align-middle text-xs font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
@@ -166,7 +142,6 @@ export {
   Checkbox,
   Input,
   Label,
-  Progress,
   Skeleton,
   Table,
   TableBody,
@@ -174,7 +149,6 @@ export {
   TableHead,
   TableHeader,
   TableRow,
-  Textarea,
   Toaster,
   buttonVariants,
 };
