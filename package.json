@@ -12,6 +12,7 @@
     "backend:test": "node scripts/stockflow.mjs test",
     "backend:benchmark": "node scripts/stockflow.mjs benchmark",
     "benchmark:m1": "node scripts/stockflow.mjs benchmark m1",
+    "benchmark:m2": "node scripts/stockflow.mjs benchmark m2",
     "frontend:dev": "npm --prefix frontend run dev",
     "frontend:build": "npm --prefix frontend run build",
     "check:bridge": "node scripts/check-bridge.mjs",

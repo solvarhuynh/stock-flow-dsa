@@ -23,7 +23,7 @@ rmSync(testWorkDir, { recursive: true, force: true });
 
 const server = spawn(
   "java",
-  ["-Dfile.encoding=UTF-8", "-cp", classesDir, "stockflow.app.StockFlowServer", String(port)],
+  ["-Dfile.encoding=UTF-8", "-cp", classesDir, "stockflow.app.server", String(port)],
   {
     cwd: root,
     stdio: ["ignore", "pipe", "pipe"],

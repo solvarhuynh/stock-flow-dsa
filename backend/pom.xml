@@ -64,7 +64,7 @@
         <configuration>
           <archive>
             <manifest>
-              <mainClass>stockflow.app.StockFlowServer</mainClass>
+              <mainClass>stockflow.app.server</mainClass>
             </manifest>
           </archive>
         </configuration>
