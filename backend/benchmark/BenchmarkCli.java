@@ -5,12 +5,14 @@ import java.util.List;
 import java.util.Map;
 import stockflow.members.m1.ProductCsvStorage;
 import stockflow.shared.Product;
+import stockflow.shared.DataGenerator;
 
 /**
  * CLI runner for executing StockFlow benchmarks across 100, 1,000, 10,000, and 100,000 products.
  */
 public class BenchmarkCli {
     public static void main(String[] args) throws Exception {
+        DataGenerator.ensureDefaultSamples();
         ProductCsvStorage storage = new ProductCsvStorage();
         List<Product> sample = storage.load(Path.of("backend/data/sample/products.csv"));
         BenchmarkService service = new BenchmarkService();
