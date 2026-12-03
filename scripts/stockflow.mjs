@@ -127,13 +127,16 @@ function runTests() {
   process.exit(status);
 }
 
-function runBenchmark() {
+function runBenchmark(target) {
   buildBackend();
+  const mainClass = target === "m1"
+    ? "stockflow.members.m1.HashBenchmark"
+    : "stockflow.benchmark.BenchmarkCli";
   const status = runSync("java", [
     "-Dfile.encoding=UTF-8",
     "-cp",
     classesDir,
-    "stockflow.benchmark.BenchmarkCli",
+    mainClass,
   ]);
   process.exit(status);
 }
@@ -240,8 +243,13 @@ switch (command) {
   case "test":
     runTests();
     break;
+  case "data":
+    buildBackend();
+    process.exit(runSync("java", ["-Dfile.encoding=UTF-8", "-cp", classesDir,
+      "stockflow.shared.DataGenerator", "--vietnamese", rest[0] || "backend/data/sample"]));
+    break;
   case "benchmark":
-    runBenchmark();
+    runBenchmark(rest[0]);
     break;
   case "demo":
     runDemo(rest);
@@ -250,6 +258,6 @@ switch (command) {
     await runDev();
     break;
   default:
-    console.log("Usage: node scripts/stockflow.mjs <setup|build|start|test|benchmark|demo|dev>");
+    console.log("Usage: node scripts/stockflow.mjs <setup|build|start|test|data|benchmark|demo|dev>");
     process.exit(1);
 }
