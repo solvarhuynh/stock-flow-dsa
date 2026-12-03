@@ -5,33 +5,25 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import stockflow.shared.Product;
+import stockflow.shared.product;
 
-/**
- * Low-stock & out-of-stock alert service built on top of StockMinHeap.
- * Clearly distinguishes:
- * 1. Top K lowest-stock items (from Min Heap regardless of each item's reorderLevel).
- * 2. Threshold alerts (products with stock == 0 or 0 < stock <= reorderLevel).
- *
- * Member: M4 - Phung Anh Khoi (25110244)
- */
-public class AlertService {
-    private final StockMinHeap minHeap;
+public class alerts {
+    private final heap minHeap;
 
-    public AlertService(StockMinHeap minHeap) {
+    public alerts(heap minHeap) {
         this.minHeap = minHeap;
     }
 
-    public List<Product> getTopLowestStock(int k) {
+    public List<product> getTopLowestStock(int k) {
         int safeK = Math.max(1, Math.min(k, 200));
         return minHeap.getTopK(safeK);
     }
 
-    public Map<String, Object> buildThresholdAlerts(List<Product> allProducts) {
-        List<Product> outOfStock = new ArrayList<>();
-        List<Product> lowStock = new ArrayList<>();
+    public Map<String, Object> buildThresholdAlerts(List<product> allProducts) {
+        List<product> outOfStock = new ArrayList<>();
+        List<product> lowStock = new ArrayList<>();
 
-        for (Product p : allProducts) {
+        for (product p : allProducts) {
             if (p.getStock() <= 0) {
                 outOfStock.add(p);
             } else if (p.getStock() <= p.getReorderLevel()) {
@@ -39,23 +31,21 @@ public class AlertService {
             }
         }
 
-        Comparator<Product> order = Comparator.comparingInt(Product::getStock).thenComparing(Product::getSku);
+        Comparator<product> order = Comparator.comparingInt(product::getStock).thenComparing(product::getSku);
         outOfStock.sort(order);
         lowStock.sort(order);
-
         List<Map<String, Object>> outList = new ArrayList<>(outOfStock.size());
-        for (Product p : outOfStock) {
+        for (product p : outOfStock) {
             outList.add(p.toMap());
         }
         List<Map<String, Object>> lowList = new ArrayList<>(lowStock.size());
-        for (Product p : lowStock) {
+        for (product p : lowStock) {
             lowList.add(p.toMap());
         }
 
         List<Map<String, Object>> combined = new ArrayList<>(outList.size() + lowList.size());
         combined.addAll(outList);
         combined.addAll(lowList);
-
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("outOfStockCount", outOfStock.size());
         result.put("lowStockCount", lowStock.size());
