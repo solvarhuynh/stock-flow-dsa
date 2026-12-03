@@ -1,50 +1,47 @@
-# M1 — Huỳnh Trung Nghĩa (24133903)
+# M1 · Sản phẩm và bảng băm
 
-## Vai trò
+**Huỳnh Trung Nghĩa · 24133903**
 
-Phụ trách **Core Product Management, Data Consistency & Performance Optimization** (F01, F02 + M1-01 đến M1-06):
+Phụ trách **R01, R02**: quản lý sản phẩm, lưu CSV và tra cứu SKU bằng Hash Table.
 
-- Tự cài đặt bảng băm nâng cao `ProductHashTable` (Separate Chaining, Prime Capacity Rehash, thống kê collision & phân bố độ dài chuỗi).
-- Quản lý sản phẩm cốt lõi (`Product`, `ProductService`, `ProductCsvStorage`).
-- Định nghĩa quy tắc dữ liệu sản phẩm và kiểm tra tính nhất quán liên cấu trúc (`DataConsistencyChecker`) phối hợp cùng M4 (`InventoryService`), M2 (`PriceAVLTree`) và M3 (`TransactionService`).
-- Phân tích và tối ưu hiệu năng tra cứu: benchmark chuyên sâu `HashBenchmark` so sánh **Linear Search vs Binary Search vs Custom Hash Table** trên 100 → 100.000 sản phẩm, khảo sát Load Factor và phân bố khóa (kể cả trường hợp xấu nhất $O(n)$).
+## Đọc file nào?
 
-## Các file phụ trách
+Đọc theo thứ tự **demo → hash → products → test**.
 
-- [Product.java](../../shared/Product.java) — Mô hình `Product` dùng chung (giá tiền dùng `long` theo VND).
-- [ProductHashTable.java](ProductHashTable.java) — Bảng băm Separate Chaining tự cài đặt (không dùng `java.util.HashMap`), mở rộng theo số nguyên tố (`nextPrime`), thống kê collision, `chainDistribution` và `lastRehash`.
-- [ProductCsvStorage.java](ProductCsvStorage.java) — Đọc/ghi `products.csv` chuẩn UTF-8 RFC-4180, ghi atomic qua file tạm.
-- [ProductService.java](ProductService.java) — Validate dữ liệu, kiểm tra trùng SKU, tra cứu và lọc sản phẩm.
-- [DataConsistencyChecker.java](DataConsistencyChecker.java) — Kiểm tra bất biến sản phẩm và tính nhất quán giữa Hash Table (M1), AVL Tree (M2) và Min Heap (M4).
-- [HashBenchmark.java](HashBenchmark.java) — Benchmark Linear vs Binary vs Hash Table (Hit/Miss, Build/Sort, Insert/Delete, Load Factor, Key Distribution).
-- [M1Demo.java](M1Demo.java) — Demo độc lập & API `/api/demo/m1` (kèm minh họa trước/sau Rehash thực tế).
-- [M1Test.java](M1Test.java) — 7 bộ unit test (gồm test quy mô 100.000 sản phẩm và cặp va chạm `djb2`).
-- [PRESENTATION.md](PRESENTATION.md) — Nội dung thuyết trình, số liệu thực nghiệm và kịch bản demo bảo vệ cho M1.
-- Giao diện liên quan: [products.tsx](../../../frontend/src/routes/products.tsx), [visualizer.tsx](../../../frontend/src/routes/visualizer.tsx) (tab Hash Table), [performance.tsx](../../../frontend/src/routes/performance.tsx) (tab Chuyên sâu M1).
+- [demo.java](demo.java): tra SKU, va chạm và băm lại trên bảng nhỏ.
+- [hash.java](hash.java): hàm băm, chuỗi liên kết, thêm/tìm/xóa, rehash; chứa cả kiểu kết quả tra cứu.
+- [products.java](products.java): kiểm tra dữ liệu, lọc sản phẩm; lớp `csv` cuối file đọc/ghi sản phẩm.
+- [hash_view.java](hash_view.java): số lần so sánh, thống kê bucket và dữ liệu hình minh họa.
+- [test.java](test.java): 6 kiểm thử, gồm 100.000 sản phẩm và CSV tiếng Việt có dấu phẩy/ngoặc kép.
 
-## Độ phức tạp
+Phối hợp: M1 phụ trách CRUD trong [actions.java](../../app/actions.java), tab quản lý/tra SKU ở [products.tsx](../../../frontend/src/routes/products.tsx) và tab Hash trong DSA Lab. **M2 nhận bộ kiểm tra chỉ mục và benchmark tìm kiếm**; M1 cần giải thích cơ chế Hash được đo.
 
-| Thao tác | Trung bình | Xấu nhất | Ghi chú |
-| --- | --- | --- | --- |
-| `get(sku)` / `containsKey` | $O(1)$ | $O(n)$ | Xấu nhất khi mọi khóa va chạm vào cùng 1 bucket |
-| `put` / `insertIfAbsent` | $O(1)$ amortized | $O(n)$ | $O(n)$ khi kích hoạt `rehash()` (ngưỡng `0.75`, chọn `nextPrime`) |
-| `update(product)` / `remove(sku)` | $O(1)$ | $O(n)$ | Duyệt chuỗi liên kết đơn trong 1 bucket |
-| `DataConsistencyChecker.verifyAll` | $O(n)$ | $O(n)$ | Đối chiếu toàn bộ phần tử giữa Hash Table, AVL và Min Heap |
+## Chạy thử
 
-## Cách chạy Demo, Test & Benchmark M1
+Chạy tại thư mục gốc repository:
 
 ```powershell
-# Chạy demo M1 (gồm lookup trace & rehash trước/sau)
 npm run demo -- m1
-
-# Chạy benchmark chuyên sâu M1 (Linear vs Binary vs Hash Table, 100..100.000 SP)
-npm run benchmark:m1
-
-# Chạy unit test của M1 (sau khi build)
 npm run backend:build
-java "-Dfile.encoding=UTF-8" -cp backend\build\classes stockflow.members.m1.M1Test
+java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.members.m1.test
 ```
 
-## Điểm cần nắm khi vấn đáp
+Demo dùng bản sao dữ liệu mẫu trong RAM, in từng bước bằng tiếng Việt. Thêm `--json` khi cần dữ liệu thô. Kiểm thử riêng cần chạy build trước.
 
-Xem chi tiết 10 chủ đề thuyết trình, số liệu thực nghiệm và bộ câu hỏi vấn đáp tại [PRESENTATION.md](PRESENTATION.md).
+## Trình bày trong 2 phút
+
+1. **Bài toán (20 giây):** “Em quản lý sản phẩm và tìm theo mã SKU. Bảng băm giúp tránh duyệt toàn bộ kho cho mỗi lần tra.”
+2. **Tra SKU (40 giây):** chạy demo, chỉ sản phẩm tìm được và bucket tương ứng. Giải thích `SKU → djb2 → chỉ số bucket → duyệt chuỗi nếu va chạm`.
+3. **Băm lại (40 giây):** bảng nhỏ có 3 sản phẩm, capacity 4. Thêm sản phẩm thứ 4 làm tải dự kiến `4/4 > 0,75`, nên chuyển sang capacity 11. Chỉ bucket trước/sau để thấy khóa được phân phối lại.
+4. **Nghiệp vụ (20 giây):** trên web, thêm SKU mới rồi thử thêm trùng SKU. Lần thứ hai bị từ chối; CSV được lưu để khởi động lại vẫn còn sản phẩm.
+
+Khi mở code, tập trung **`computeHash`, `findEntry`, `put`, `remove`, `rehash`**; không cần đọc toàn bộ file trước lớp.
+
+## Cần trả lời được
+
+- **Vì sao có va chạm?** Nhiều SKU có thể cùng chỉ số bucket; dùng danh sách liên kết để giữ đủ sản phẩm.
+- **Có luôn O(1) không?** Tra/tìm/xóa trung bình O(1) khi khóa phân bố tốt, xấu nhất O(n). `put` có chi phí trung bình khấu hao O(1); riêng một lần rehash là O(n).
+- **Sửa giá liên quan gì AVL?** CRUD phải xóa khóa `(giá cũ, SKU)` khỏi AVL trước khi đổi giá rồi chèn lại. Một đối tượng sản phẩm được dùng chung giữa các chỉ mục.
+- **Chi phí lưu CSV?** Ghi lại sản phẩm là O(n), nên CRUD hoàn chỉnh có thể chậm hơn riêng bước Hash.
+
+Phân công chung nằm trong [PLAN.md](../../../docs/PLAN.md#5-phân-công-4-thành-viên).
