@@ -16,13 +16,13 @@ public class M4Demo {
         String ts = "2026-03-10T09:00:00";
 
         List<Product> products = List.of(
-                new Product("HP-01", "Cáp sạc USB-C", "Electronics", 120_000L, 45, 15, ts, ts),
-                new Product("HP-02", "Chuột không dây", "Electronics", 390_000L, 0, 10, ts, ts),
-                new Product("HP-03", "Đèn bàn LED", "Home", 310_000L, 4, 15, ts, ts),
-                new Product("HP-04", "Bàn phím cơ", "Electronics", 1_150_000L, 4, 3, ts, ts), // low raw stock, above reorderLevel=3
-                new Product("HP-05", "Thảm Yoga", "Sports", 250_000L, 12, 20, ts, ts),
-                new Product("HP-06", "Bình giữ nhiệt", "Home", 210_000L, 90, 20, ts, ts),
-                new Product("HP-07", "Tai nghe Bluetooth", "Electronics", 680_000L, 2, 10, ts, ts)
+                new Product("HP-01", "Cáp sạc USB-C", "Điện tử", 120_000L, 45, 15, ts, ts),
+                new Product("HP-02", "Chuột không dây", "Điện tử", 390_000L, 0, 10, ts, ts),
+                new Product("HP-03", "Đèn bàn LED", "Gia dụng", 310_000L, 4, 15, ts, ts),
+                new Product("HP-04", "Bàn phím cơ", "Điện tử", 1_150_000L, 4, 3, ts, ts), // low raw stock, above reorderLevel=3
+                new Product("HP-05", "Thảm Yoga", "Thể thao", 250_000L, 12, 20, ts, ts),
+                new Product("HP-06", "Bình giữ nhiệt", "Gia dụng", 210_000L, 90, 20, ts, ts),
+                new Product("HP-07", "Tai nghe Bluetooth", "Điện tử", 680_000L, 2, 10, ts, ts)
         );
 
         StockMinHeap heap = new StockMinHeap();
