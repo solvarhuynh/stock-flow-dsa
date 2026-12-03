@@ -10,11 +10,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * RFC-4180 compliant UTF-8 CSV reader/writer with safe temporary-file atomic writes.
- */
-public final class CsvUtils {
-    private CsvUtils() {}
+public final class csv_utils {
+    private csv_utils() {}
 
     public static List<List<String>> readAll(Path path) throws IOException {
         List<List<String>> rows = new ArrayList<>();
@@ -101,9 +98,7 @@ public final class CsvUtils {
         }
     }
 
-    private static boolean isCompletelyEmptyRow(List<String> row) {
-        return row.size() == 1 && row.get(0).isEmpty();
-    }
+    private static boolean isCompletelyEmptyRow(List<String> row) { return row.size() == 1 && row.get(0).isEmpty(); }
 
     public static void writeAllAtomically(Path path, List<String> headers, List<List<String>> rows) throws IOException {
         Path parent = path.toAbsolutePath().getParent();
