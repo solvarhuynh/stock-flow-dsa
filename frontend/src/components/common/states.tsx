@@ -25,7 +25,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/30 px-6 py-12 text-center">
       <div className="mb-3 grid h-10 w-10 place-items-center rounded-md bg-muted">
         <Icon className="h-6 w-6 text-muted-foreground" aria-hidden />
       </div>
@@ -44,7 +44,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
       <AlertCircle className="mb-2 h-6 w-6 text-destructive" aria-hidden />
       <p className="text-sm font-semibold text-destructive">Không lấy được dữ liệu</p>
       <p className="mt-1 max-w-md text-sm text-muted-foreground">
-        {message ?? "Mất kết nối. Hãy thử lại."}
+        {message ?? "Kiểm tra backend Java đang chạy, sau đó thử tải lại dữ liệu."}
       </p>
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>

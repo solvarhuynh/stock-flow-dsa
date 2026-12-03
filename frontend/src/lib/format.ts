@@ -12,9 +12,9 @@ export function formatVnd(value: number): string {
 
 export function formatVndCompact(value: number): string {
   const abs = Math.abs(value);
-  if (abs >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(2)} tỷ ₫`;
-  if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1)} tr ₫`;
-  if (abs >= 1_000) return `${(value / 1_000).toFixed(0)}k ₫`;
+  if (abs >= 1_000_000_000) return `${nf.format(Number((value / 1_000_000_000).toFixed(2)))} tỷ ₫`;
+  if (abs >= 1_000_000) return `${nf.format(Number((value / 1_000_000).toFixed(1)))} tr ₫`;
+  if (abs >= 1_000) return `${nf.format(Math.round(value / 1_000))} nghìn ₫`;
   return `${nf.format(value)} ₫`;
 }
 

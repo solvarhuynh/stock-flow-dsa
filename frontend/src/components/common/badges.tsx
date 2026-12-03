@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export function StockStatusBadge({ status }: { status: StockStatus }) {
   const map = {
     in_stock: {
-      cls: "border-primary/20 bg-primary/10 text-primary",
+      cls: "border-emerald-200 bg-emerald-50 text-emerald-800",
       Icon: CheckCircle2,
     },
     low_stock: {
