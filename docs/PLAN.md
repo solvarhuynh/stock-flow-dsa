@@ -1,109 +1,54 @@
-# StockFlow — Kế hoạch Thiết kế & Phân công (PLAN)
+# Kế hoạch triển khai — StockFlow
 
-> Tài liệu hợp nhất thiết kế kỹ thuật, kiến trúc hệ thống, phân công 4 thành viên và trạng thái triển khai thực tế của **StockFlow** (thay thế `DESIGN.md` và `TASKS.md` trước đây).
-> Để xem yêu cầu chính thức của giảng viên, mốc nộp bài và tiêu chí chấm điểm, đọc [docs/REQUIREMENTS.md](REQUIREMENTS.md).
+Phương án kỹ thuật và phân công để thực hiện [yêu cầu đồ án](REQUIREMENTS.md).
 
----
+## 1. Phương án triển khai
 
-## 1. Mục tiêu dự án & Stack kỹ thuật
+- **Backend:** Java 17 Core, JDK `HttpServer`, không dùng JAR ngoài.
+- **Frontend:** React + TypeScript; gọi backend qua HTTP/JSON.
+- **Lưu trữ:** CSV UTF-8; mẫu mô phỏng tiếng Việt sinh cục bộ, tách dữ liệu mẫu và dữ liệu làm việc.
+- **Tổ chức:** thuật toán và nghiệp vụ đặt theo bốn thư mục thành viên; `backend/app/` điều phối dùng chung.
 
-Xây dựng hệ thống quản lý kho hàng cục bộ cho 10.000–100.000 sản phẩm, đáp ứng đủ 6 chức năng bắt buộc (`R01`–`R06`) và 2 chức năng nâng cao (`A01`–`A02`) trên 4 cấu trúc dữ liệu tự cài đặt bằng **Java 17 Core**:
+## 2. Cấu trúc dữ liệu
 
-- **Backend:** Java 17 (0 thư viện JAR ngoài, JDK `HttpServer` trên `127.0.0.1:8080`, biên dịch qua `javac --release 17` và có `backend/pom.xml` tùy chọn).
-- **Frontend:** React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + TanStack Router/Query + Recharts (proxy `/api -> 127.0.0.1:8080`).
-- **Lưu trữ:** CSV UTF-8 chuẩn RFC-4180, tách `backend/data/sample/` (mẫu mô phỏng tiếng Việt sinh cục bộ) và `backend/data/local/` (dữ liệu chạy thật, gitignored).
+- **Hash Table:** tra SKU trung bình O(1), xấu nhất O(n); xử lý va chạm bằng chuỗi liên kết, rehash khi hệ số tải vượt 0,75.
+- **AVL:** khóa `(giá, SKU)` để giữ sản phẩm trùng giá; chèn/xóa O(log n), tìm khoảng O(log n + k) với k kết quả.
+- **Min Heap:** khóa `(tồn kho, SKU)`; xem gốc O(1), cập nhật/xóa O(log n) khi bảng vị trí tra được O(1) trung bình. Top K dùng Heap phụ, không đổi Heap chính: O(k log k) với k ≥ 2, O(1) với k = 1.
+- **Stack liên kết:** Undo theo LIFO; `push`, `pop`, `peek` O(1).
 
----
+Đây là chi phí cấu trúc riêng. Nghiệp vụ còn cập nhật chỉ mục và ghi CSV: sản phẩm O(n), cặp sản phẩm/giao dịch O(n + t), với n sản phẩm và t giao dịch. Thực nghiệm so sánh Linear/Binary/Hash, tìm khoảng AVL và Top K Heap trên 100–100.000 sản phẩm.
 
-## 2. Lựa chọn cấu trúc dữ liệu & Lý do
+## 3. Dữ liệu và đồng bộ
 
-| Nghiệp vụ | Cấu trúc dữ liệu tự cài đặt | Lý do lựa chọn |
-| --- | --- | --- |
-| Tra cứu & CRUD theo SKU (`R01`, `R02`) | **`ProductHashTable`** (Separate Chaining + `nextPrime` rehash) | Đạt $O(1)$ trung bình thay vì $O(n)$ duyệt tuần tự; Separate Chaining xóa sản phẩm dễ dàng, không cần tombstone; chọn dung lượng nguyên tố tránh bội số của `33` (`djb2`), giảm 85.4% collision ở 10.000 SP. |
-| Tìm kiếm khoảng giá tăng dần (`R03`) | **`PriceAVLTree`** (khóa kết hợp `(price, sku)`) | Giữ chiều cao $O(\log n)$, cắt tỉa nhánh ngoài `[minPrice, maxPrice]` để đạt $O(\log n + k)$ và trả thứ tự tăng dần trực tiếp không cần sắp xếp lại; khóa `(price, sku)` xử lý nhiều sản phẩm trùng giá. |
-| Cảnh báo tồn kho thấp & Top K (`R06`) | **`StockMinHeap`** (Binary Min Heap + `SkuIndexMap`) | Nút gốc luôn là sản phẩm tồn thấp nhất ($O(1)$ `peek`); `SkuIndexMap` tự viết giúp `update`/`remove` đạt $O(\log n)$; `getTopK(k)` dùng heap phụ nên không làm thay đổi heap chính ($O(k \log k)$). |
-| Hoàn tác giao dịch gần nhất (`A02`) | **`TransactionStack`** (Linked-node LIFO Stack) | Nguyên lý LIFO tự nhiên cho Undo, mọi thao tác `push / pop / peek` đạt $O(1)$ xấu nhất. |
+- **Sản phẩm:** SKU duy nhất, bất biến; tên, danh mục, giá nguyên VND không âm, tồn không âm, ngưỡng cảnh báo và thời gian tạo/sửa.
+- **Giao dịch:** mã, SKU, tên/đơn giá tại thời điểm phát sinh, loại IN/OUT, số lượng, thành tiền, tồn trước/sau, thời gian, ghi chú và trạng thái ACTIVE/UNDONE.
+- Hash giữ một đối tượng sản phẩm cho mỗi SKU; AVL và Heap cùng tham chiếu đối tượng đó. `inventory` giữ khóa suốt mỗi thao tác.
+- Sửa giá: xóa khóa AVL cũ trước khi đổi giá rồi chèn lại. Xóa sản phẩm: bỏ khỏi ba chỉ mục, giữ lịch sử giao dịch.
+- Nhập/xuất: kiểm tra số lượng và tồn kho, cập nhật Heap, ghi lịch sử và đẩy Stack. Undo kiểm tra hợp lệ, khôi phục tồn, cập nhật Heap, đánh dấu UNDONE rồi lấy khỏi Stack.
+- Khởi động lại dựng Stack từ giao dịch ACTIVE. Doanh thu chỉ cộng OUT + ACTIVE theo giá lúc giao dịch.
+- Ghi CSV qua tệp tạm và khôi phục khi lỗi I/O; chưa bảo đảm giao dịch hai file khi mất điện giữa lúc ghi.
 
-Lịch sử giao dịch (`R05`) sử dụng `ArrayList<Transaction>` (phần phụ được phép dùng thư viện) và lưu bền vững vào `transactions.csv`.
+## 4. Hoàn thiện và bàn giao
 
----
+Thuật toán, nghiệp vụ, tích hợp API và build frontend đã được kiểm chứng. Phần còn lại:
 
-## 3. Mô hình dữ liệu & Kiến trúc đồng bộ
+1. Kiểm thử tay các luồng CRUD, tìm kiếm, nhập/xuất, Undo và cảnh báo trên trình duyệt.
+2. Hoàn thiện bản thiết kế, báo cáo và slide theo [quy định nộp bài](REQUIREMENTS.md#4-sản-phẩm-phải-nộp).
+3. Mỗi người luyện demo theo README module; cả nhóm ghép kịch bản 10 phút và luyện vấn đáp.
 
-### Schema dữ liệu chính
-- **`Product`** (`backend/shared/Product.java`): `sku` (khóa duy nhất, bất biến), `name`, `category`, `price` (`long` VND `>= 0`, không dùng `double`), `stock` (`int >= 0`), `reorderLevel` (`int >= 0`), `createdAt`, `updatedAt`.
-- **`Transaction`** (`backend/shared/Transaction.java`): `id` (`TXN-000001`…), `sku`, `productName` (snapshot), `type` (`IN` | `OUT`), `quantity` (`> 0`), `unitPrice` (`long` snapshot), `totalAmount` (`Math.multiplyExact`), `stockBefore`, `stockAfter`, `createdAt`, `note`, `status` (`ACTIVE` | `UNDONE`).
+## 5. Phân công 4 thành viên
 
-### Quy trình đồng bộ qua `InventoryService` (M4 điều phối, M1 kiểm chứng nhất quán)
-Mỗi SKU dùng **một đối tượng `Product` duy nhất trong RAM** (Single Source of Truth), bảo vệ bởi `ReentrantReadWriteLock`, ghi CSV atomic (`.tmp` → `Files.move`) kèm rollback bộ nhớ khi I/O lỗi, và kiểm chứng bằng `DataConsistencyChecker` (M1):
+Đây là trách nhiệm thực hiện và bảo vệ; đóng góp trong báo cáo ghi theo công việc thực tế của từng người.
 
-1. **Thêm sản phẩm:** Validate → `HashTable.put` → `AVL.insert` → `MinHeap.insert` → Lưu `products.csv`.
-2. **Sửa giá:** Tìm SKU → `AVL.delete(oldPrice, sku)` **trước** khi `setPrice` → `AVL.insert` → Lưu `products.csv`.
-3. **Xóa sản phẩm:** Xóa khỏi `HashTable`, `AVL`, `MinHeap` → Lưu `products.csv` (**giữ nguyên** `transactions.csv`).
-4. **Nhập / Xuất:** Kiểm tra hợp lệ & không tồn âm → cập nhật `stock` → `MinHeap.update` → ghi `Transaction` & `Stack.push` → Lưu 2 file CSV.
-5. **Undo:** `Stack.peek` → kiểm tra còn `ACTIVE`, sản phẩm còn tồn tại, Undo `IN` không gây tồn âm → khôi phục `stock` → `MinHeap.update` → đánh dấu `UNDONE` → `Stack.pop` → Lưu 2 file CSV. Khi restart, Stack tự tái tạo từ các giao dịch `ACTIVE` trong `transactions.csv`.
+- **M1 — Huỳnh Trung Nghĩa · 24133903:** Hash, CRUD, CSV sản phẩm; trang sản phẩm và tab Hash/Sandbox. Kiểm thử va chạm, rehash, SKU trùng và lưu sản phẩm. [Hướng dẫn M1](../backend/members/m1-trung-nghia/README.md).
+- **M2 — Huỳnh Thanh Huy · 25110210:** AVL, khoảng giá, kiểm tra nhất quán chỉ mục; trang Đo hiệu năng và bộ benchmark tìm kiếm. Kiểm thử phép xoay, trùng giá, đổi giá và đối chiếu chỉ mục. [Hướng dẫn M2](../backend/members/m2-thanh-huy/README.md).
+- **M3 — Lê Quang Huy · 25110211:** Stack, nhập/xuất, Undo, CSV giao dịch và doanh thu; trang giao dịch/báo cáo. Kiểm thử tồn âm, Undo, giá snapshot và khôi phục lịch sử. [Hướng dẫn M3](../backend/members/m3-quang-huy/README.md).
+- **M4 — Phùng Anh Khôi · 25110244:** Heap, bảng vị trí SKU, Top K, cảnh báo; HTTP, tổng quan và tab Heap. Kiểm thử cập nhật/xóa Heap, Top K, API và đồng thời; phối hợp M2 đo Heap. [Hướng dẫn M4](../backend/members/m4-anh-khoi/README.md).
 
----
+Phần tích hợp dùng chung chia theo nghiệp vụ:
 
-## 4. Độ phức tạp các thao tác chính
-
-| Thao tác | Độ phức tạp lõi | Chi phí phụ / Lưu ý thực tế |
-| --- | --- | --- |
-| Tra cứu SKU (`ProductHashTable.get`) | $O(1)$ TB · $O(n)$ xấu nhất | Tự rehash $O(n)$ khi load factor > `0.75` (`put` $O(1)$ amortized) |
-| Thêm / Xóa sản phẩm | $O(\log n)$ | Hash $O(1)$ TB + AVL $O(\log n)$ + MinHeap $O(\log n)$ + ghi CSV $O(n)$ |
-| Sửa giá sản phẩm | $O(\log n)$ | Xóa nút giá cũ + chèn nút mới trên AVL + ghi CSV $O(n)$ |
-| Tìm khoảng giá `[min, max]` | $O(\log n + k)$ | `k` là số kết quả khớp; chưa tính xuất JSON |
-| Nhập / Xuất kho | $O(\log n)$ | Tra SKU $O(1)$ + MinHeap $O(\log n)$ + Stack $O(1)$ + ghi CSV $O(n + t)$ |
-| Xem tồn thấp nhất (`peek`) / Top K | $O(1)$ / $O(k \log k)$ | Không làm thay đổi Min Heap chính |
-| Cảnh báo ngưỡng `reorderLevel` | $O(n + a \log a)$ | `a` là số sản phẩm chạm ngưỡng riêng |
-| Undo giao dịch gần nhất | $O(\log n)$ | Stack $O(1)$ + MinHeap $O(\log n)$ + ghi CSV |
-| Báo cáo doanh thu ngày / tháng | $O(t d + p + d \log d)$ | `t` giao dịch, `p` sản phẩm, `d` kỳ, tìm kỳ tuyến tính; chỉ tính `OUT` + `ACTIVE` |
-
----
-
-## 5. Phân công 4 thành viên & Trạng thái triển khai thực tế
-
-> **Ghi chú trung thực học thuật:** Bảng dưới phản ánh phân công dự kiến và trạng thái mã nguồn hiện có trong repository. Từng thành viên cần trực tiếp đọc hiểu, chạy kiểm thử và bảo vệ phần việc của mình.
-
-| ID | Thành viên (MSSV) | Phạm vi chính | Thư mục |
-| --- | --- | --- | --- |
-| **M1** | Huỳnh Trung Nghĩa (`24133903`) | Core Product Management, Data Consistency & Performance Optimization | `backend/members/m1-trung-nghia/` |
-| **M2** | Huỳnh Thanh Huy (`25110210`) | Search Engine (`PriceAVLTree`, khoảng giá, AVL Visualizer) | `backend/members/m2-thanh-huy/` |
-| **M3** | Lê Quang Huy (`25110211`) | Inventory Transactions (IN/OUT, History, `TransactionStack`, Undo, Revenue) | `backend/members/m3-quang-huy/` |
-| **M4** | Phùng Anh Khôi (`25110244`) | Stock Alerts (`StockMinHeap`, `AlertService`), `InventoryService`, API & Integration | `backend/members/m4-anh-khoi/` |
-
-### Chi tiết nhiệm vụ & trạng thái kiểm chứng
-
-| Task ID | TV | Hạng mục | Yêu cầu | Tiêu chí hoàn thành | Trạng thái |
-| --- | --- | --- | --- | --- | --- |
-| `M1-01` | M1 | `ProductHashTable` (chaining, `nextPrime` rehash, collision stats) | `R02` | Không dùng `HashMap`, giảm collision bằng capacity nguyên tố | **VERIFIED** |
-| `M1-02` | M1 | `Product`, `ProductService`, `ProductCsvStorage` | `R01` | Giá `long` VND, validate đầu vào, CSV UTF-8 atomic | **VERIFIED** |
-| `M1-03` | M1+M4 | `DataConsistencyChecker` & quy tắc đồng bộ | `R01`–`A02` | Kiểm chứng đồng bộ Hash / AVL / Heap sau mọi thao tác & restart | **VERIFIED** |
-| `M1-04` | M1 | `HashBenchmark` (Linear vs Binary vs Hash, 100..100k, LF, key dist) | `R02` | Chạy đo thật qua `npm run benchmark:m1` (gồm worst-case `djb2`) | **VERIFIED** |
-| `M1-05` | M1 | Hash Visualizer (Sandbox Java an toàn + kho thật + trước/sau Rehash) | `R02` | Build & API `hash_sandbox` PASS; chưa click tay trên Chrome | **IMPLEMENTED / BUILD VERIFIED** |
-| `M1-06` | M1 | `M1Test` (gồm 100k SP), `IntegrationTest` & `PRESENTATION.md` | `R01`–`R02` | Pass 7/7 `M1Test` + 4/4 `IntegrationTest` | **VERIFIED** |
-| `M2-01` | M2 | `PriceAVLTree` (LL/RR/LR/RL, `(price, sku)`, `rangeSearch`, `updatePrice`) | `R03` | Không dùng `TreeMap`/`TreeSet`, pass 8/8 `M2Test` | **VERIFIED** |
-| `M2-02` | M2 | `M2Demo`, UI Khoảng giá & AVL Tree SVG Visualizer | `R03` | Pass `npm run demo -- m2` & frontend build | **VERIFIED** |
-| `M3-01` | M3 | `Transaction`, `TransactionService` (IN/OUT), `TransactionCsvStorage` | `R04`, `R05` | Chặn tồn âm & tràn số, bền vững sau restart | **VERIFIED** |
-| `M3-02` | M3 | `TransactionStack` & Undo an toàn | `A02` | Không dùng `java.util.Stack`, giữ dấu vết `UNDONE`, tái tạo khi restart | **VERIFIED** |
-| `M3-03` | M3 | `RevenueService` (ngày/tháng theo snapshot `OUT` + `ACTIVE`) & `M3Test` | `A01` | Pass 6/6 `M3Test`, `npm run demo -- m3` | **VERIFIED** |
-| `M4-01` | M4 | `StockMinHeap` (+ `SkuIndexMap`), `AlertService` (Top K vs `reorderLevel`) | `R06` | Không dùng `PriorityQueue`/`HashMap`, Top K không phá hủy, pass 6/6 `M4Test` | **VERIFIED** |
-| `M4-02` | M4 | `InventoryService`, `StockFlowServer`, `BenchmarkService`, khung Frontend | Chung | Pass `npm run check:bridge`, `npm run backend:benchmark`, `vite build` | **VERIFIED** |
-
----
-
-## 6. Tiến độ Milestone & Công việc tiếp theo
-
-| Giai đoạn | Mục tiêu | Trạng thái |
-| --- | --- | --- |
-| **MS1** | Chuyển đổi C++ → Java 17, cấu trúc phẳng 4 thành viên & phân công | Hoàn tất |
-| **MS2** | Tự cài đặt Hash Table, AVL Tree, Min Heap, Stack + 27 unit tests | Hoàn tất (`VERIFIED`) |
-| **MS3** | CRUD, khoảng giá, nhập/xuất, lịch sử, cảnh báo & nhất quán dữ liệu | Hoàn tất (`VERIFIED`) |
-| **MS4** | Undo, Doanh thu, DSA Lab (Sandbox/SVG), Benchmark & tích hợp Frontend | Hoàn tất build & API (`check:bridge` PASS) |
-| **MS5** | Kiểm thử tay trình duyệt, Bản thiết kế Buổi 10, Báo cáo ≤ 15 trang, Slide ≤ 12 trang, luyện vấn đáp | **Đang thực hiện** |
-
-### Việc cần làm tiếp theo của nhóm
-1. **Kiểm thử trực tiếp trên trình duyệt:** Chạy `npm run dev` và duyệt thực tế cả 8 màn hình tại `http://localhost:5173` (hiện chưa xác minh tự động do Chrome máy local chưa bật remote debugging).
-2. **Buổi 10:** Rút gọn mục 2–5 của tài liệu này thành bản thiết kế **1–2 trang** nộp giảng viên.
-3. **Buổi 14 → Trước Buổi 17:** Mỗi thành viên tự học module của mình (`backend/members/<member>/README.md`), chạy demo/test, cùng hoàn thiện báo cáo (≤ 15 trang, trích số liệu benchmark thực tế) và slide (≤ 12 trang).
-4. **Buổi 17–18:** Tập demo 10 phút kết hợp nút **Chế độ bảo vệ** trên giao diện và luyện vấn đáp 5 phút/người.
+- `app/inventory`: M4 giữ khởi tạo/khóa; mỗi người giữ truy vấn thuộc module mình.
+- `app/actions`: M1 giữ CRUD; M3 giữ nhập/xuất/Undo, phối hợp M4 cập nhật Heap.
+- `app/inventory_csv`: M1 và M3 giữ lưu/khôi phục dữ liệu; M4 giữ nạp lúc khởi động.
+- `app/lab`: mỗi người giữ trực quan hóa cấu trúc mình; M2 giữ kiểm tra/benchmark.
+- `backend/tests`: M2 điều phối kiểm tra nhất quán; cả nhóm kiểm thử nghiệp vụ tương ứng.
