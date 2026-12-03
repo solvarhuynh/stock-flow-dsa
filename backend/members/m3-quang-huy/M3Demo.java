@@ -18,7 +18,7 @@ public class M3Demo {
         boolean performUndo = JsonUtils.optionalBoolean(input, "undo", true);
 
         String ts = "2026-03-10T09:00:00";
-        Product product = new Product("STK-DEMO-01", "Bàn phím cơ Demo", "Electronics", 950_000L, 20, 5, ts, ts);
+        Product product = new Product("STK-DEMO-01", "Bàn phím cơ Demo", "Điện tử", 950_000L, 20, 5, ts, ts);
         TransactionService txService = new TransactionService();
         RevenueService revenueService = new RevenueService();
 
