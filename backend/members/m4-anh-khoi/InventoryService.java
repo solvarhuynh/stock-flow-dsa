@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import stockflow.benchmark.BenchmarkService;
+import stockflow.members.m1.DataConsistencyChecker;
+import stockflow.members.m1.HashBenchmark;
+import stockflow.members.m1.M1Demo;
 import stockflow.members.m1.ProductCsvStorage;
 import stockflow.members.m1.ProductHashTable;
 import stockflow.members.m1.ProductService;
@@ -32,7 +35,7 @@ import stockflow.shared.Transaction;
  * - M4: StockMinHeap + AlertService + Integration
  *
  * Ensures single source of truth, strict cross-structure synchronization,
- * thread safety (ReentrantReadWriteLock), and atomic CSV persistence with rollback.
+ * thread safety (ReentrantReadWriteLock), and CSV persistence with rollback on I/O failure.
  *
  * Member: M4 - Phung Anh Khoi (25110244)
  */
@@ -45,6 +48,9 @@ public class InventoryService {
     private final ProductHashTable hashTable = new ProductHashTable();
     private final ProductService productService = new ProductService(hashTable);
     private final ProductCsvStorage productStorage = new ProductCsvStorage();
+    private final DataConsistencyChecker consistencyChecker = new DataConsistencyChecker();
+    // Isolated in-memory Hash Table sandbox for DSA Lab (never mutates real inventory or CSV)
+    private ProductHashTable hashSandbox = new ProductHashTable(4, 0.75);
 
     private final PriceAVLTree priceAvl = new PriceAVLTree();
 
@@ -120,12 +126,50 @@ public class InventoryService {
             stockMinHeap.insert(p);
         }
         transactionService.loadHistory(loadedTransactions);
+        resetHashSandboxUnlocked();
         lastLoadAt = LocalDateTime.now().format(ISO_FORMAT);
     }
 
+    private void resetHashSandboxUnlocked() {
+        // Seed 3 items (including djb2 colliding pair SF-0Q0Q & SF-100Q) on a capacity-4 table (LF=0.75)
+        // so the very next insert triggers a live rehash (4 -> 11) in DSA Lab!
+        String ts = "2026-03-10T09:00:00";
+        hashSandbox = new ProductHashTable(4, 0.75);
+        hashSandbox.put(new Product("SF-0Q0Q", "Chuột không dây Pro", "Điện tử", 420_000L, 30, 10, ts, ts));
+        hashSandbox.put(new Product("SF-100Q", "Bàn phím cơ 75%", "Điện tử", 1_150_000L, 18, 5, ts, ts));
+        hashSandbox.put(new Product("SF-LAMP", "Đèn bàn LED", "Gia dụng", 310_000L, 25, 8, ts, ts));
+    }
+
     private void persistAll() throws IOException {
-        productStorage.save(workDir.resolve("products.csv"), hashTable.values());
-        transactionStorage.save(workDir.resolve("transactions.csv"), transactionService.getAllHistory());
+        Path products = workDir.resolve("products.csv");
+        Path transactions = workDir.resolve("transactions.csv");
+        Path nextProducts = workDir.resolve("products.next.csv");
+        Path nextTransactions = workDir.resolve("transactions.next.csv");
+        // Prepare both files before replacing either live CSV. Keep the previous product
+        // file so a failure replacing the second file does not leave stock ahead of history.
+        byte[] previousProducts = Files.readAllBytes(products);
+        boolean productsReplaced = false;
+        try {
+            productStorage.save(nextProducts, hashTable.values());
+            transactionStorage.save(nextTransactions, transactionService.getAllHistory());
+            Files.move(nextProducts, products, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            productsReplaced = true;
+            Files.move(nextTransactions, transactions, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException ex) {
+            if (productsReplaced) {
+                try {
+                    Files.write(nextProducts, previousProducts);
+                    Files.move(nextProducts, products, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (IOException rollbackError) {
+                    ex.addSuppressed(rollbackError);
+                }
+            }
+            throw ex;
+        } finally {
+            // Cleanup must not turn a successfully saved transaction into a failed response.
+            try { Files.deleteIfExists(nextProducts); } catch (IOException ignored) { }
+            try { Files.deleteIfExists(nextTransactions); } catch (IOException ignored) { }
+        }
     }
 
     private void persistProductsOnly() throws IOException {
@@ -161,12 +205,16 @@ public class InventoryService {
             case "stock_in" -> stockIn(payload);
             case "stock_out" -> stockOut(payload);
             case "transaction_history" -> getTransactionHistory(payload);
-            case "transaction_undo" -> undoLatestTransaction();
+            case "transaction_undo" -> undoLatestTransaction(payload);
             case "low_stock" -> getLowStockAlerts();
             case "top_low_stock" -> getTopLowStock(payload);
             case "revenue_daily" -> getRevenueDaily();
             case "revenue_monthly" -> getRevenueMonthly();
             case "hash_snapshot" -> getHashSnapshot(payload);
+            case "hash_rehash_demo" -> M1Demo.buildRehashTransitionDemo();
+            case "hash_sandbox" -> runHashSandbox(payload);
+            case "consistency_check" -> checkConsistency();
+            case "hash_benchmark_m1" -> runM1HashBenchmark(payload);
             case "avl_snapshot" -> getAvlSnapshot(payload);
             case "heap_snapshot" -> getHeapSnapshot(payload);
             case "stack_snapshot" -> getStackSnapshot(payload);
@@ -193,6 +241,7 @@ public class InventoryService {
             map.put("undoStackSize", transactionService.getUndoStack().size());
             map.put("avlBalanced", priceAvl.isValidAvl());
             map.put("heapValid", stockMinHeap.isValidMinHeap());
+            map.put("consistent", verifyConsistencyUnlocked().consistent);
             return map;
         } finally {
             rwLock.readLock().unlock();
@@ -274,7 +323,7 @@ public class InventoryService {
             List<Product> slice;
             if (pageSize > 0) {
                 int safeSize = Math.min(pageSize, 500);
-                int from = Math.min((page - 1) * safeSize, total);
+                int from = (int) Math.min((long) (page - 1) * safeSize, total);
                 int to = Math.min(from + safeSize, total);
                 slice = filtered.subList(from, to);
             } else {
@@ -316,9 +365,10 @@ public class InventoryService {
             String sku = JsonUtils.requireString(payload, "sku");
             Product product = productService.requireBySku(sku);
             List<Map<String, Object>> txs = new ArrayList<>();
-            for (Transaction tx : transactionService.queryHistory(product.getSku(), "all", "all", 25)) {
+            for (Transaction tx : transactionService.queryHistory(product.getSku(), "all", "all", 0)) {
                 if (tx.getSku().equalsIgnoreCase(product.getSku())) {
                     txs.add(tx.toMap());
+                    if (txs.size() == 25) break;
                 }
             }
             Map<String, Object> out = new LinkedHashMap<>();
@@ -379,6 +429,11 @@ public class InventoryService {
 
             // 1. Validate
             Product product = productService.validateAndBuildNew(sku, name, category, price, stock, reorderLevel);
+            for (Transaction tx : transactionService.getAllHistory()) {
+                if (tx.getSku().equals(product.getSku())) {
+                    throw new ApiException(409, "SKU đã có lịch sử giao dịch. Hãy dùng mã mới để tránh nhầm sản phẩm khi hoàn tác.");
+                }
+            }
             // 2. Hash Table
             hashTable.put(product);
             // 3. AVL Tree
@@ -547,9 +602,17 @@ public class InventoryService {
     }
 
     public Map<String, Object> undoLatestTransaction() {
+        return undoLatestTransaction(Map.of());
+    }
+
+    public Map<String, Object> undoLatestTransaction(Map<String, Object> payload) {
         rwLock.writeLock().lock();
         try {
             Transaction peeked = transactionService.getUndoStack().peek();
+            String expectedId = JsonUtils.optionalString(payload, "expectedId", "");
+            if (!expectedId.isEmpty() && (peeked == null || !expectedId.equals(peeked.getId()))) {
+                throw new ApiException(409, "Đỉnh Stack đã thay đổi. Hãy tải lại lịch sử và xác nhận giao dịch mới nhất.");
+            }
             if (peeked == null) {
                 throw new ApiException(409, "Không còn giao dịch nào trong Stack để hoàn tác.");
             }
@@ -661,6 +724,122 @@ public class InventoryService {
         } finally {
             rwLock.readLock().unlock();
         }
+    }
+
+    /**
+     * Isolated interactive Hash Table sandbox for DSA Lab (M1-05).
+     * Operates on a separate in-memory ProductHashTable(4, 0.75) without touching real warehouse CSV.
+     */
+    public Map<String, Object> runHashSandbox(Map<String, Object> payload) {
+        rwLock.writeLock().lock();
+        try {
+            String op = JsonUtils.optionalString(payload, "op", "snapshot").toLowerCase();
+            String focusSku = "";
+            String message;
+            ProductHashTable.LookupTrace trace = null;
+            boolean rehashed = false;
+
+            switch (op) {
+                case "snapshot" -> {
+                    message = "Đang xem bảng băm Sandbox (tách biệt hoàn toàn khỏi kho thật).";
+                }
+                case "reset" -> {
+                    resetHashSandboxUnlocked();
+                    message = "Đã đặt lại Sandbox về 3 sản phẩm ban đầu (capacity=4, LF=0.75).";
+                }
+                case "insert" -> {
+                    String sku = JsonUtils.requireString(payload, "sku").toUpperCase();
+                    String name = JsonUtils.optionalString(payload, "name", "Sản phẩm Sandbox");
+                    long price = JsonUtils.optionalLong(payload, "price", 250_000L);
+                    if (price < 0) {
+                        throw new ApiException(400, "Giá sản phẩm không được âm.");
+                    }
+                    int beforeRehash = hashSandbox.getRehashCount();
+                    int oldCap = hashSandbox.capacity();
+                    String ts = ProductService.nowIso();
+                    Product p = new Product(sku, name, "Sandbox", price, 10, 5, ts, ts);
+                    boolean inserted = hashSandbox.insertIfAbsent(p);
+                    if (!inserted) {
+                        throw new ApiException(409, "Mã SKU '" + sku + "' đã tồn tại trong Sandbox.");
+                    }
+                    rehashed = hashSandbox.getRehashCount() > beforeRehash;
+                    focusSku = sku;
+                    trace = hashSandbox.getWithTrace(sku).trace;
+                    message = rehashed
+                            ? "Đã thêm " + sku + " — Vượt load factor 0.75 nên tự động REHASH (" + oldCap + " → " + hashSandbox.capacity() + ")!"
+                            : "Đã thêm " + sku + " vào bucket [" + trace.bucketIndex + "].";
+                }
+                case "search" -> {
+                    String sku = JsonUtils.requireString(payload, "sku").toUpperCase();
+                    focusSku = sku;
+                    ProductHashTable.LookupResult res = hashSandbox.getWithTrace(sku);
+                    trace = res.trace;
+                    message = res.product != null
+                            ? "Tìm thấy " + sku + " tại bucket [" + trace.bucketIndex + "] sau " + trace.comparisons + " phép so sánh."
+                            : "Không tìm thấy " + sku + " tại bucket [" + trace.bucketIndex + "].";
+                }
+                case "delete" -> {
+                    String sku = JsonUtils.requireString(payload, "sku").toUpperCase();
+                    Product removed = hashSandbox.remove(sku);
+                    if (removed == null) {
+                        throw new ApiException(404, "Không tìm thấy SKU '" + sku + "' trong Sandbox để xóa.");
+                    }
+                    focusSku = sku;
+                    message = "Đã xóa " + sku + " khỏi Sandbox (dữ liệu kho thật không bị ảnh hưởng).";
+                }
+                default -> throw new ApiException(400, "Thao tác Sandbox không hợp lệ: " + op);
+            }
+
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("op", op);
+            out.put("message", message);
+            out.put("rehashed", rehashed);
+            out.put("trace", trace == null ? null : trace.toMap());
+            out.put("snapshot", hashSandbox.getSnapshot(64, focusSku));
+            return out;
+        } finally {
+            rwLock.writeLock().unlock();
+        }
+    }
+
+    public Map<String, Object> checkConsistency() {
+        rwLock.readLock().lock();
+        try {
+            return verifyConsistencyUnlocked().toMap();
+        } finally {
+            rwLock.readLock().unlock();
+        }
+    }
+
+    private DataConsistencyChecker.ConsistencyReport verifyConsistencyUnlocked() {
+        return consistencyChecker.verifyAll(
+                hashTable,
+                priceAvl.inOrder(),
+                priceAvl.size(),
+                priceAvl.isValidAvl(),
+                stockMinHeap.size(),
+                stockMinHeap.isValidMinHeap(),
+                stockMinHeap.peek());
+    }
+
+    public Map<String, Object> runM1HashBenchmark(Map<String, Object> payload) {
+        int iterations = JsonUtils.optionalInt(payload, "iterations", 25);
+        boolean warmup = JsonUtils.optionalBoolean(payload, "warmup", true);
+        Object rawSizes = payload.get("sizes");
+        List<Integer> sizes = new ArrayList<>();
+        if (rawSizes instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof Long l) {
+                    sizes.add(l.intValue());
+                } else if (item instanceof Integer i) {
+                    sizes.add(i);
+                }
+            }
+        }
+        if (sizes.isEmpty()) {
+            sizes = List.of(100, 1_000, 10_000, 100_000);
+        }
+        return HashBenchmark.runFullSuite(sizes, iterations, warmup);
     }
 
     public Map<String, Object> getAvlSnapshot(Map<String, Object> payload) {
