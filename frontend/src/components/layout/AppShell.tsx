@@ -7,7 +7,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { CommandPalette, NAV_ITEMS } from "@/components/layout/CommandPalette";
 import { Button } from "@/components/ui/basic";
@@ -17,6 +17,11 @@ import { DEMO_STEPS, useDefenseMode } from "@/context/defense-mode";
 import { cn } from "@/lib/utils";
 
 const MOBILE_NAV = NAV_ITEMS.slice(0, 4);
+const NAV_GROUPS = [
+  { label: "Nghiệp vụ kho", items: NAV_ITEMS.slice(0, 5) },
+  { label: "Thuật toán & thực nghiệm", items: NAV_ITEMS.slice(5, 7) },
+  { label: "Quản trị", items: NAV_ITEMS.slice(7) },
+];
 
 function UniversityLogo({ compact = false }: { compact?: boolean }) {
   return (
@@ -43,86 +48,61 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const defense = useDefenseMode();
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#173b47] text-sidebar-foreground">
-      <div className={cn("px-3 pt-3 pb-2", collapsed && "px-2")}>
+    <div className="flex h-full flex-col overflow-hidden bg-background text-sidebar-foreground">
+      <div className={cn("flex h-20 shrink-0 items-center border-b border-sidebar-border px-5", collapsed && "justify-center px-2")}>
         {collapsed ? (
           <div className="mx-auto grid h-12 w-12 place-items-center">
             <UniversityLogo compact />
           </div>
         ) : (
-          <div className="flex h-14 items-center gap-3 px-1">
-            <UniversityLogo />
-            <div className="min-w-0 border-l border-white/15 pl-3">
-              <p className="truncate text-[16px] font-semibold tracking-[-0.02em] text-white">
+          <div className="flex items-center gap-3">
+            <UniversityLogo compact />
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold tracking-tight text-foreground">
                 StockFlow
               </p>
-              <p className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[9px] font-semibold tracking-[0.06em] uppercase">
-                <span className="text-emerald-200">HCMUTE</span>
-                <span className="text-slate-300">•</span>
-                <span className="text-slate-300">DASA230179</span>
-              </p>
+              <p className="text-xs text-muted-foreground">Quản lý kho hàng</p>
             </div>
           </div>
         )}
       </div>
 
-      {!collapsed ? (
-        <p className="px-5 pt-4 pb-2 text-xs font-medium text-slate-300">
-          Quản lý kho
-        </p>
-      ) : (
-        <div className="h-3" />
-      )}
-
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Menu chính">
-        {NAV_ITEMS.map((item, index) => {
-          const active = isActive(item.to);
-          return (
-            <Fragment key={item.to}>
-              {index === 5 && !collapsed ? <p className="px-3 pt-6 pb-2 text-xs font-medium text-slate-300">Khám phá thuật toán</p> : null}
-            <Link
-              to={item.to}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              title={collapsed ? item.label : undefined}
-              className={cn(
-                "relative flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/25",
-                collapsed && "justify-center px-1.5",
-                active
-                  ? "bg-[#c5f1dc] font-semibold text-[#173b47]"
-                  : "font-medium text-slate-300 hover:bg-white/10 hover:text-white",
-              )}
-            >
-              <span
-                className={cn(
-                  "sidebar-nav-icon grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-300 transition-colors",
-                  active && "text-[#173b47]",
-                )}
-              >
-                <item.icon className="h-[17px] w-[17px]" strokeWidth={2} aria-hidden />
-              </span>
-              {!collapsed ? (
-                <span className="truncate tracking-[-0.005em]">{item.label}</span>
-              ) : (
-                <span className="sr-only">{item.label}</span>
-              )}
-            </Link>
-            </Fragment>
-          );
-        })}
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-2" aria-label="Menu chính">
+        {NAV_GROUPS.map((group) => (
+          <section key={group.label} aria-label={group.label} className="sidebar-group">
+            {!collapsed ? <h2 className="mb-2 px-3 text-xs font-semibold text-muted-foreground">{group.label}</h2> : null}
+            <div className="space-y-1">
+              {group.items.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={onNavigate}
+                  aria-current={isActive(item.to) ? "page" : undefined}
+                  title={collapsed ? item.label : undefined}
+                  className={cn(
+                    "sidebar-link relative flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                    collapsed && "justify-center px-1.5",
+                    isActive(item.to)
+                      ? "bg-accent font-semibold text-primary"
+                      : "font-medium text-sidebar-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  <span className="grid size-5 shrink-0 place-items-center">
+                    <item.icon className="size-[18px]" strokeWidth={1.8} aria-hidden />
+                  </span>
+                  <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
       </nav>
       {!collapsed ? (
-        <div className="m-3 rounded-xl border border-white/15 bg-white/5 p-4">
-          <Presentation className="mb-2 size-5 text-emerald-200" aria-hidden />
-          <p className="text-sm font-semibold text-white">Sẵn sàng bảo vệ đồ án</p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-300">Đi theo kịch bản demo và giải thích từng cấu trúc dữ liệu.</p>
-          <button type="button" onClick={() => { defense.toggle(); onNavigate?.(); }} className="mt-3 min-h-10 w-full rounded-md bg-white px-3 text-sm font-semibold text-[#173b47] hover:bg-emerald-50">
-            {defense.enabled ? "Tắt chế độ bảo vệ" : "Mở chế độ bảo vệ"}
-          </button>
-          <p className="mt-4 text-xs text-slate-300">Đề tài 09 · GVHD: Lê Quang Thái</p>
+        <div className="shrink-0 border-t border-sidebar-border px-6 py-4 text-xs leading-relaxed text-muted-foreground">
+          <p className="font-semibold text-sidebar-foreground">HCMUTE · DASA230179</p>
+          <p className="mt-1">GVHD: Lê Quang Thái</p>
         </div>
       ) : null}
     </div>
@@ -168,15 +148,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <aside
         className={cn(
-          "print:hidden sticky top-0 z-40 hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-[#173b47] transition-[width] duration-200 lg:block",
-          collapsed ? "w-18" : "w-64",
+          "print:hidden sticky top-0 z-40 hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-background lg:block",
+          collapsed ? "w-18" : "w-60",
         )}
       >
         <SidebarContent collapsed={collapsed} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="print:hidden sticky top-0 z-30 min-h-16 border-b border-border bg-white/95 backdrop-blur">
+        <header className="print:hidden sticky top-0 z-30 min-h-16 border-b border-border bg-card">
           <div className="flex min-h-16 items-center gap-3 px-4 lg:px-7">
             <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
               <SheetTrigger asChild>
@@ -184,7 +164,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Menu className="h-5 w-5" aria-hidden />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-60 border-sidebar-border bg-white p-0">
+              <SheetContent side="left" className="w-72 border-sidebar-border bg-background p-0" aria-describedby={undefined}>
                 <SheetTitle className="sr-only">Điều hướng</SheetTitle>
                 <SidebarContent collapsed={false} onNavigate={() => setDrawerOpen(false)} />
               </SheetContent>
@@ -214,7 +194,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Tooltip>
 
             <span className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">
-              Kho hàng <span className="px-2 text-slate-300">/</span>
+              StockFlow <span className="px-2 text-slate-300">/</span>
               <strong className="font-semibold text-foreground">{NAV_ITEMS.find((item) => item.to === pathname)?.label ?? "StockFlow"}</strong>
             </span>
             <button
@@ -245,6 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="shrink-0 gap-1.5"
               onClick={defense.toggle}
               aria-pressed={defense.enabled}
+              aria-label="Chế độ bảo vệ"
             >
               <Presentation className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">Chế độ bảo vệ</span>

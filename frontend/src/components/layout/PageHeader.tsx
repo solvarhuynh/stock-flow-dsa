@@ -23,12 +23,12 @@ export function PageHeader({
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
-    <header className="flex flex-col gap-4 pb-2 xl:flex-row xl:items-end xl:justify-between">
+    <header className="flex flex-col gap-4 border-b border-border pb-5 xl:flex-row xl:items-center xl:justify-between">
       <div className="min-w-0">
-        <h1 className="text-[27px] leading-tight font-semibold text-[#173b47] sm:text-[32px]">
+        <h1 className="text-2xl leading-tight font-semibold text-foreground sm:text-[28px]">
           {title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           {description ?? PAGE_DESCRIPTIONS[pathname]}
         </p>
       </div>
