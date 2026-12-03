@@ -1,21 +1,13 @@
-package stockflow.members.m1;
+package stockflow.members.m2;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import stockflow.shared.Product;
+import stockflow.members.m1.hash;
+import stockflow.shared.product;
 
-/**
- * Product data rules and cross-structure consistency verification (M1-03).
- *
- * M1 defines product invariants and verifies that ProductHashTable (M1),
- * PriceAVLTree (M2), and StockMinHeap (M4) remain synchronized on a single
- * source of truth without duplicating M2/M3/M4 algorithms.
- *
- * Member: M1 - Huynh Trung Nghia (24133903)
- */
-public class DataConsistencyChecker {
+public class check {
 
     public static final class ConsistencyReport {
         public final boolean consistent;
@@ -56,23 +48,20 @@ public class DataConsistencyChecker {
         }
     }
 
-    /**
-     * Checks domain invariants of a single Product instance.
-     */
-    public List<String> validateProductInvariants(Product p) {
+    public List<String> validateProductInvariants(product p) {
         List<String> errors = new ArrayList<>();
         if (p == null) {
-            errors.add("Product reference is null.");
+            errors.add("product reference is null.");
             return errors;
         }
         if (p.getSku() == null || p.getSku().trim().isEmpty()) {
-            errors.add("Product SKU is empty.");
+            errors.add("product SKU is empty.");
         }
         if (p.getName() == null || p.getName().trim().isEmpty()) {
-            errors.add("Product name is empty for SKU=" + p.getSku());
+            errors.add("product name is empty for SKU=" + p.getSku());
         }
         if (p.getCategory() == null || p.getCategory().trim().isEmpty()) {
-            errors.add("Product category is empty for SKU=" + p.getSku());
+            errors.add("product category is empty for SKU=" + p.getSku());
         }
         if (p.getPrice() < 0) {
             errors.add("Negative price for SKU=" + p.getSku() + ": " + p.getPrice());
@@ -91,19 +80,14 @@ public class DataConsistencyChecker {
         return errors;
     }
 
-    /**
-     * Verifies consistency across HashTable (M1), PriceAVLTree (M2), and StockMinHeap (M4).
-     * Takes read-only views from M4's InventoryService coordinator so M1 stays decoupled from
-     * M2/M4 internal implementation details.
-     */
     public ConsistencyReport verifyAll(
-            ProductHashTable hashTable,
-            List<Product> avlInOrder,
+            hash hashTable,
+            List<product> avlInOrder,
             int avlSize,
             boolean avlValid,
             int heapSize,
             boolean heapValid,
-            Product heapMin) {
+            product heapMin) {
         List<String> issues = new ArrayList<>();
         int hashSize = hashTable.size();
 
@@ -115,15 +99,15 @@ public class DataConsistencyChecker {
             issues.add("Size mismatch: HashTable=" + hashSize + " vs MinHeap=" + heapSize);
         }
         if (!avlValid) {
-            issues.add("PriceAVLTree invariant check failed (balance factor or BST order violated).");
+            issues.add("avl invariant check failed (balance factor or BST order violated).");
         }
         if (!heapValid) {
-            issues.add("StockMinHeap invariant check failed (heap order or SkuIndexMap violated).");
+            issues.add("heap invariant check failed (heap order or heap_index violated).");
         }
 
         // 2. Verify every product in HashTable obeys product invariants and find true minimum stock
-        Product expectedMin = null;
-        for (Product p : hashTable.values()) {
+        product expectedMin = null;
+        for (product p : hashTable.values()) {
             List<String> prodErrors = validateProductInvariants(p);
             if (!prodErrors.isEmpty()) {
                 issues.addAll(prodErrors);
@@ -139,14 +123,14 @@ public class DataConsistencyChecker {
         // 3. Verify every node in AVL points to an active product in HashTable with matching price (no stale nodes)
         long prevPrice = Long.MIN_VALUE;
         String prevSku = "";
-        for (Product avlProd : avlInOrder) {
-            Product primary = hashTable.get(avlProd.getSku());
+        for (product avlProd : avlInOrder) {
+            product primary = hashTable.get(avlProd.getSku());
             if (primary == null) {
                 issues.add("Orphan AVL node for deleted SKU=" + avlProd.getSku());
                 continue;
             }
             if (primary != avlProd) {
-                issues.add("Split Product instance between HashTable and AVL for SKU=" + avlProd.getSku());
+                issues.add("Split product instance between HashTable and AVL for SKU=" + avlProd.getSku());
             }
             if (primary.getPrice() != avlProd.getPrice()) {
                 issues.add("Price mismatch between HashTable and AVL for SKU=" + avlProd.getSku());
