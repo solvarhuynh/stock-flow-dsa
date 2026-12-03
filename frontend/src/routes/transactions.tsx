@@ -1,3 +1,5 @@
+import { Pagination } from "@/components/common/Pagination";
+import { AlgorithmGuide } from "@/components/common/AlgorithmGuide";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -15,6 +17,16 @@ import {
   TableRow,
 } from "@/components/ui/basic";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -31,6 +43,7 @@ import {
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/common/states";
 import { inventoryApi, transactionApi } from "@/services/api";
 import { formatDateTime, formatNumber, formatVnd } from "@/lib/format";
+import type { Transaction } from "@/core/types";
 
 export const Route = createFileRoute("/transactions")({
   head: () => ({ meta: [{ title: "Nhập / Xuất & Lịch sử — StockFlow" }] }),
@@ -39,14 +52,17 @@ export const Route = createFileRoute("/transactions")({
 
 function TransactionsPage() {
   const qc = useQueryClient();
-  const [sku, setSku] = useState("PRD-CMCX-R837344");
+  const [sku, setSku] = useState("SF-000001");
   const [txType, setTxType] = useState<"IN" | "OUT">("IN");
   const [quantity, setQuantity] = useState("5");
   const [note, setNote] = useState("");
 
+  const [historyPage, setHistoryPage] = useState(1);
   const [filterSku, setFilterSku] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [confirmUndoOpen, setConfirmUndoOpen] = useState(false);
+  const [undoTarget, setUndoTarget] = useState<Transaction | null>(null);
 
   const previewProduct = useQuery({
     queryKey: ["tx-sku-preview", sku.trim()],
@@ -61,7 +77,7 @@ function TransactionsPage() {
         sku: filterSku,
         type: filterType,
         status: filterStatus,
-        limit: 100,
+        limit: 0,
       }),
   });
 
@@ -86,34 +102,47 @@ function TransactionsPage() {
   });
 
   const undoMutation = useMutation({
-    mutationFn: () => transactionApi.undoLatest(),
+    mutationFn: () => transactionApi.undoLatest(undoTarget?.id),
     onSuccess: (res) => {
       toast.success(
         `Đã hoàn tác ${res.undoneTransaction.id} (${res.undoneTransaction.sku}) · Tồn khôi phục: ${formatNumber(res.product.stock)}.`,
       );
+      setConfirmUndoOpen(false);
       void qc.invalidateQueries();
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "Không thể hoàn tác."),
   });
 
+  const history = historyQuery.data?.items ?? [];
+  const pageCount = Math.max(1, Math.ceil(history.length / 20));
+  const visiblePage = Math.min(historyPage, pageCount);
+  const offset = (visiblePage - 1) * 20;
+
   const topUndoable = historyQuery.data?.topUndoable ?? null;
+  const parsedQty = Number(quantity);
+  const invalidQty = !Number.isInteger(parsedQty) || parsedQty <= 0;
+  const currentProduct = previewProduct.data?.product ?? null;
+  const exceedsStock =
+    txType === "OUT" && currentProduct !== null && !invalidQty && parsedQty > currentProduct.stock;
 
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Nhập / Xuất kho & Lịch sử giao dịch"
+        title="Nhập và xuất kho"
         actions={
           <Button
             variant="outline"
             className="gap-1.5"
             disabled={!topUndoable || undoMutation.isPending}
-            onClick={() => undoMutation.mutate()}
+            onClick={() => { setUndoTarget(topUndoable); setConfirmUndoOpen(true); }}
           >
             <RotateCcw className="h-4 w-4" aria-hidden />
-            {undoMutation.isPending ? "Đang hoàn tác…" : "Hoàn tác gần nhất (Stack Undo)"}
+            {undoMutation.isPending ? "Đang hoàn tác…" : "Hoàn tác gần nhất"}
           </Button>
         }
       />
+
+      <AlgorithmGuide title="Giải thích một giao dịch nhập, xuất và hoàn tác" steps={["Tra cứu SKU, kiểm tra số lượng và chặn xuất hàng vượt tồn kho.", "Cập nhật tồn kho, điều chỉnh Min Heap và đẩy giao dịch vào Stack.", "Hoàn tác giao dịch mới nhất theo LIFO, giữ lại lịch sử với trạng thái đã hoàn tác."]} complexity="Stack push/pop O(1) · Điều chỉnh Heap O(log n) · Toàn bộ yêu cầu còn chi phí lưu lịch sử CSV." />
 
       <div className="grid gap-5 xl:grid-cols-12">
         {/* Stock IN / OUT Form */}
@@ -130,7 +159,7 @@ function TransactionsPage() {
                 id="tx-sku"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                placeholder="VD: PRD-CMCX-R837344"
+                placeholder="VD: SF-000001"
                 className="font-mono"
               />
             </div>
@@ -201,10 +230,21 @@ function TransactionsPage() {
             <p className="mt-3 text-xs text-destructive">Không tìm thấy SKU "{sku.trim()}".</p>
           ) : null}
 
+          {exceedsStock ? (
+            <p className="mt-3 text-xs font-medium text-destructive">
+              Không thể xuất {formatNumber(parsedQty)} sản phẩm vì tồn kho hiện tại chỉ còn{" "}
+              {formatNumber(currentProduct.stock)} (không cho phép tồn kho âm).
+            </p>
+          ) : invalidQty ? (
+            <p className="mt-3 text-xs font-medium text-destructive">
+              Số lượng phải là số nguyên dương lớn hơn 0.
+            </p>
+          ) : null}
+
           <div className="mt-4 flex justify-end">
             <Button
               onClick={() => submitTx.mutate()}
-              disabled={submitTx.isPending || !previewProduct.data?.product}
+              disabled={submitTx.isPending || !currentProduct || invalidQty || exceedsStock}
             >
               {submitTx.isPending
                 ? "Đang ghi giao dịch…"
@@ -222,7 +262,7 @@ function TransactionsPage() {
               <h2 className="text-base font-semibold">Stack hoàn tác (Undo)</h2>
               <ComplexityChip>LIFO Stack · O(1)</ComplexityChip>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Lưu các giao dịch đang hiệu lực. Khi hoàn tác, tồn kho, Min Heap và doanh thu được cập
               nhật lại; lịch sử giữ dấu vết UNDONE.
             </p>
@@ -257,7 +297,7 @@ function TransactionsPage() {
             className="mt-4 w-full gap-1.5"
             variant="outline"
             disabled={!topUndoable || undoMutation.isPending}
-            onClick={() => undoMutation.mutate()}
+            onClick={() => { setUndoTarget(topUndoable); setConfirmUndoOpen(true); }}
           >
             <RotateCcw className="h-4 w-4" aria-hidden />
             Hoàn tác giao dịch {topUndoable ? topUndoable.id : ""}
@@ -271,11 +311,11 @@ function TransactionsPage() {
           <h2 className="text-base font-semibold">Lịch sử giao dịch</h2>
           <Input
             value={filterSku}
-            onChange={(e) => setFilterSku(e.target.value)}
+            onChange={(e) => { setFilterSku(e.target.value); setHistoryPage(1); }}
             placeholder="Lọc theo SKU…"
             className="ml-auto max-w-[200px] font-mono text-xs"
           />
-          <Select value={filterType} onValueChange={setFilterType}>
+          <Select value={filterType} onValueChange={(v) => { setFilterType(v); setHistoryPage(1); }}>
             <SelectTrigger className="w-[140px]">
               <SelectValue placeholder="Loại" />
             </SelectTrigger>
@@ -285,7 +325,7 @@ function TransactionsPage() {
               <SelectItem value="OUT">Xuất (OUT)</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={filterStatus} onValueChange={setFilterStatus}>
+          <Select value={filterStatus} onValueChange={(v) => { setFilterStatus(v); setHistoryPage(1); }}>
             <SelectTrigger className="w-[155px]">
               <SelectValue placeholder="Trạng thái" />
             </SelectTrigger>
@@ -326,7 +366,7 @@ function TransactionsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {historyQuery.data.items.map((tx) => (
+                {history.slice(offset, offset + 20).map((tx) => (
                   <TableRow key={tx.id} className={tx.status === "UNDONE" ? "opacity-60" : undefined}>
                     <TableCell className="font-mono text-xs">{tx.id}</TableCell>
                     <TableCell className="font-mono text-xs font-medium">{tx.sku}</TableCell>
@@ -350,7 +390,7 @@ function TransactionsPage() {
                     <TableCell>
                       <TransactionStatusBadge status={tx.status} />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground">
                       {formatDateTime(tx.createdAt)}
                     </TableCell>
                   </TableRow>
@@ -359,7 +399,30 @@ function TransactionsPage() {
             </Table>
           </div>
         )}
+        <Pagination from={history.length ? offset + 1 : 0} to={Math.min(offset + 20, history.length)} total={history.length} unit="giao dịch" page={visiblePage} pageCount={pageCount} onPrev={() => setHistoryPage(visiblePage - 1)} onNext={() => setHistoryPage(visiblePage + 1)} className="mt-4 border-t border-border pt-4" />
       </section>
+
+      <AlertDialog open={confirmUndoOpen} onOpenChange={setConfirmUndoOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận hoàn tác giao dịch gần nhất?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Hoàn tác <strong className="font-mono">{undoTarget?.id}</strong> (
+              {undoTarget?.type} {undoTarget?.quantity} × {undoTarget?.sku}) sẽ khôi phục tồn
+              kho, cập nhật Min Heap, trừ khỏi doanh thu (nếu là OUT) và đánh dấu bản ghi là UNDONE.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => undoMutation.mutate()}
+              disabled={undoMutation.isPending}
+            >
+              {undoMutation.isPending ? "Đang hoàn tác…" : "Xác nhận hoàn tác"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
