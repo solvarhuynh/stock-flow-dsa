@@ -1,149 +1,120 @@
 <div align="center">
-  <img src="docs/assets/banner.svg" alt="StockFlow" width="850">
+  <img src="docs/assets/banner.svg" alt="StockFlow — Quản lý kho hàng" width="850">
   <h1>Hệ thống quản lý kho hàng</h1>
-  <p>Cấu trúc dữ liệu và giải thuật · HCMUTE</p>
+  <p>Đề tài 09 · Cấu trúc dữ liệu và giải thuật · HCMUTE</p>
   <p><strong>GVHD: Lê Quang Thái</strong></p>
-  <p>
-    <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17">
-    <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
-    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5">
-    <img src="https://img.shields.io/badge/Storage-CSV%20UTF--8-2E7D32" alt="CSV UTF-8">
-  </p>
+  <p>Java 17 · React 19 · TypeScript · CSV UTF-8</p>
 </div>
+
+StockFlow là ứng dụng quản lý kho chạy cục bộ, dùng **bảng băm, cây AVL, Min Heap và ngăn xếp tự cài đặt**. Giao diện tiếng Việt kết nối trực tiếp với backend Java, hỗ trợ cả thao tác kho và trình bày thuật toán khi bảo vệ đồ án.
+
+![Giao diện tổng quan StockFlow với dữ liệu mô phỏng tiếng Việt](docs/assets/interface.png)
+
+## Chạy nhanh
+
+Cài **JDK 17 trở lên** và **Node.js 22.13+ thuộc dòng 22, hoặc bản LTS mới hơn tương thích Vite 8**. Kiểm tra `java -version`, `javac -version` và `node -v` trước khi chạy.
+
+```powershell
+git clone https://github.com/solvarhuynh/stock-flow-dsa.git
+cd stock-flow-dsa
+npm run setup
+npm run dev
+```
+
+Mở **http://localhost:5173**. Backend chạy tại `127.0.0.1:8080`; kiểm tra bằng `http://127.0.0.1:8080/api/health`. Nhấn `Ctrl+C` trong terminal để dừng.
+
+Lần chạy đầu, Java tự tạo bộ mẫu mô phỏng tiếng Việt nếu chưa có CSV, rồi sao chép sang dữ liệu làm việc. **Trong `backend/data/`, Git chỉ theo dõi README**; không cần tải tập dữ liệu bên ngoài. Dữ liệu làm việc được giữ sau khi khởi động lại. Xem [hướng dẫn dữ liệu](backend/data/README.md) trước khi tạo lại mẫu hoặc đặt lại kho.
+
+## Thao tác và trình bày đồ án
+
+- **Tổng quan:** xem tình trạng kho, doanh thu và các mặt hàng tồn thấp.
+- **Sản phẩm:** thêm, sửa, xóa; tra SKU bằng bảng băm; tìm khoảng giá bằng AVL.
+- **Nhập và xuất kho:** kiểm tra tồn trước khi xuất, ghi lịch sử, hoàn tác giao dịch mới nhất bằng Stack.
+- **Cảnh báo:** phân biệt hết hàng, chạm ngưỡng và Top K tồn thấp bằng Min Heap.
+- **Báo cáo:** doanh thu theo ngày/tháng từ giao dịch xuất đang hiệu lực, theo đơn giá lúc giao dịch; có nút in báo cáo. Doanh thu không phải lợi nhuận.
+- **Phòng thực hành:** quan sát bốn cấu trúc từ Java; vùng thử nghiệm bảng băm tách khỏi kho thật.
+- **Đo hiệu năng:** chạy phép đo thật trên JVM và so sánh với phương pháp cơ sở.
+
+Bật **Chế độ bảo vệ → Bắt đầu trình diễn** để đi qua kịch bản demo. Các khung giải thích tự mở, nêu luồng xử lý và độ phức tạp. Tra cứu nhanh bằng `Ctrl+K`. Nên dùng bộ 24 sản phẩm khi giải thích cấu trúc và bộ 10.000 sản phẩm khi đánh giá hiệu năng.
 
 ## Thành viên nhóm
 
-| MSSV | Họ và tên | Phụ trách | Mô-đun |
-| --- | --- | --- | --- |
-| 24133903 | Huỳnh Trung Nghĩa | Quản lý sản phẩm, tính nhất quán dữ liệu và hiệu năng | [M1](backend/members/m1-trung-nghia/) |
-| 25110210 | Huỳnh Thanh Huy | Cây AVL và tìm kiếm theo khoảng giá | [M2](backend/members/m2-thanh-huy/) |
-| 25110211 | Lê Quang Huy | Giao dịch, hoàn tác bằng ngăn xếp và doanh thu | [M3](backend/members/m3-quang-huy/) |
-| 25110244 | Phùng Anh Khôi | Min Heap, cảnh báo và kiểm thử tích hợp | [M4](backend/members/m4-anh-khoi/) |
-
-## Tổng quan
-
-**StockFlow** là hệ thống quản lý kho chạy cục bộ trên nền web. Backend được xây dựng bằng **Java 17**, frontend dùng **React + TypeScript**, còn dữ liệu được lưu bền vững trong các tệp CSV UTF-8. Các nghiệp vụ quản lý kho vận hành trên bốn cấu trúc dữ liệu tự cài đặt: **bảng băm**, **cây AVL**, **Min Heap** và **ngăn xếp**; `InventoryService` điều phối việc cập nhật đồng bộ giữa chúng.
-
-## Quy trình hoạt động
-
-<div align="center">
-  <img src="docs/assets/pipeline.svg" alt="Quy trình hoạt động của StockFlow" width="960">
-</div>
-
-## Chức năng chính
-
-- **Quản lý sản phẩm (F01):** Thêm, cập nhật, xóa và liệt kê sản phẩm; kiểm tra SKU duy nhất, xác thực dữ liệu đầu vào và lưu CSV UTF-8.
-- **Tra cứu SKU chính xác (F02):** Tra cứu trung bình trong $O(1)$ bằng bảng băm Separate Chaining tự cài đặt, có theo dõi va chạm và tự mở rộng bảng.
-- **Tìm kiếm theo khoảng giá (F03):** Cây AVL tự cài đặt với khóa `(price, sku)`, trả kết quả theo giá tăng dần và cắt tỉa nhánh để đạt $O(\log n + k)$.
-- **Nhập kho, xuất kho và lịch sử giao dịch (F04, F05):** Không cho phép tồn kho âm, ghi CSV nguyên tử và lưu lịch sử giao dịch kèm dữ liệu tại thời điểm phát sinh.
-- **Cảnh báo tồn kho thấp (F06):** Min Heap tự cài đặt hỗ trợ lấy Top K sản phẩm có tồn thấp; cảnh báo riêng sản phẩm hết hàng (`stock == 0`) và ngưỡng `reorderLevel`.
-- **Báo cáo doanh thu (F07):** Tính doanh thu gộp theo ngày và tháng từ giao dịch `OUT` đang hiệu lực, dựa trên giá tại thời điểm giao dịch; đồng thời tính giá trị tồn kho.
-- **Hoàn tác giao dịch (F08):** Ngăn xếp LIFO tự cài đặt hoàn tác giao dịch gần nhất, cập nhật tồn kho, heap và doanh thu, rồi đánh dấu bản ghi là `UNDONE`.
-- **Trực quan hóa DSA và đo hiệu năng:** Hiển thị tương tác bốn cấu trúc dữ liệu và đo benchmark sau khi làm nóng JVM với quy mô từ 100 đến 100.000 sản phẩm.
-
-## Các cấu trúc dữ liệu
-
-| Cấu trúc dữ liệu | Phụ trách | Thao tác chính và độ phức tạp |
+| MSSV | Họ và tên | Phạm vi phụ trách |
 | --- | --- | --- |
-| `ProductHashTable` | M1 | `get` / `put` / `remove`: trung bình $O(1)$ (Separate Chaining, mở rộng bảng khi hệ số tải đạt `0.75`) |
-| `PriceAVLTree` | M2 | `insert` / `delete` / `updatePrice`: $O(\log n)$; `rangeSearch`: $O(\log n + k)$ |
-| `TransactionStack` | M3 | `push` / `pop` / `peek`: $O(1)$ trong trường hợp xấu nhất (ngăn xếp LIFO liên kết bằng nút) |
-| `StockMinHeap` | M4 | `peek`: $O(1)$; `insert` / `update` / `remove`: $O(\log n)$ nhờ `SkuIndexMap` tự cài đặt; `getTopK`: $O(k \log k)$ |
+| 24133903 | Huỳnh Trung Nghĩa | [M1: Sản phẩm, bảng băm, tính nhất quán và hiệu năng](backend/members/m1-trung-nghia/) |
+| 25110210 | Huỳnh Thanh Huy | [M2: Cây AVL và tìm kiếm khoảng giá](backend/members/m2-thanh-huy/) |
+| 25110211 | Lê Quang Huy | [M3: Giao dịch, Stack và doanh thu](backend/members/m3-quang-huy/) |
+| 25110244 | Phùng Anh Khôi | [M4: Min Heap, cảnh báo và tích hợp](backend/members/m4-anh-khoi/) |
 
-> Phần giải thích thuật toán, chứng minh và ghi chú bảo vệ được trình bày trong [tài liệu thiết kế](docs/DESIGN.md) và mã nguồn từng mô-đun.
+Đây là phân công mô-đun; các thay đổi có hỗ trợ AI được khai báo trong [tài liệu tham khảo](docs/REFERENCES.md).
 
 ## Cấu trúc dự án
 
 ```text
-stockflow-dsa/
-  backend/
-    app/                  # StockFlowServer (JDK HttpServer) và DemoCli
-    members/
-      m1-trung-nghia/     # ProductHashTable, ProductCsvStorage, ProductService, demo và kiểm thử
-      m2-thanh-huy/       # PriceAVLTree, demo và kiểm thử
-      m3-quang-huy/       # TransactionStack, TransactionService, RevenueService, demo và kiểm thử
-      m4-anh-khoi/        # StockMinHeap, AlertService, InventoryService, demo và kiểm thử
-    shared/               # Product, Transaction, CsvUtils, JsonUtils, DataGenerator
-    data/
-      sample/             # 10.000 sản phẩm, giao dịch mô phỏng và bộ demo-small/
-      local/              # CSV dùng khi chạy (được Git bỏ qua)
-    benchmark/            # BenchmarkService và BenchmarkCli (100..100.000 sản phẩm)
-    tests/                # IntegrationTest và TestRunner
-    pom.xml               # Cấu hình Maven (tùy chọn; có thể biên dịch độc lập bằng javac)
-  frontend/               # React 19, TypeScript, Vite, Tailwind CSS 4 và Recharts
-  scripts/                # stockflow.mjs (build/dev/test/demo) và check-bridge.mjs
-  docs/                   # DESIGN.md, TASKS.md, REFERENCES.md và hình minh họa
-  package.json
+backend/
+  app/          Máy chủ HTTP và chương trình demo
+  shared/       Mô hình, đọc/ghi CSV, JSON và sinh dữ liệu
+  members/      Mã nguồn theo bốn thành viên M1–M4
+  benchmark/    Đo hiệu năng thuật toán
+  tests/        Kiểm thử tích hợp và bộ chạy kiểm thử
+  data/         Hướng dẫn; CSV sinh cục bộ, không đưa lên Git
+frontend/       React, TypeScript, Tailwind CSS và biểu đồ
+scripts/        Lệnh build, chạy và kiểm tra kết nối
+docs/          Yêu cầu, kế hoạch thiết kế và tài liệu tham khảo
 ```
 
-## Cài đặt và chạy (Windows PowerShell)
+Mỗi thư mục thành viên có README riêng giải thích thuật toán, độ phức tạp và cách chạy. Mã Java giữ package `stockflow.*`, biên dịch ra `backend/build/classes`.
 
-### 1. Yêu cầu cài đặt
-
-1. Cài **JDK 17 trở lên** (Oracle JDK, Adoptium Temurin hoặc OpenJDK), sau đó kiểm tra:
-   ```powershell
-   java -version
-   javac -version
-   ```
-2. *(Tùy chọn)* Có thể dùng Maven qua `backend/pom.xml`, nhưng **không bắt buộc**. Dự án biên dịch trực tiếp bằng `javac --release 17` và không cần JAR bên ngoài.
-3. Cài **Node.js 22 trở lên** để chạy frontend React + Vite và các tập lệnh hỗ trợ:
-   ```powershell
-   node -v
-   npm -v
-   ```
-
-### 2. Cài đặt và khởi chạy
+## Các lệnh thường dùng
 
 ```powershell
-# 1. Biên dịch backend Java 17 và cài các gói frontend
-npm run setup
-
-# 2. Chạy Java API (127.0.0.1:8080) cùng React frontend (localhost:5173)
-npm run dev
+npm run backend:test        # Kiểm thử Java và tích hợp
+npm run check:bridge        # Kiểm tra HTTP/JSON và xử lý đồng thời
+npm --prefix frontend run typecheck
+npm --prefix frontend run lint
+npm run frontend:build
+npm run backend:benchmark   # Bốn phép toán Hash, AVL và Heap
+npm run benchmark:m1        # So sánh Linear / Binary / Hash
+npm run demo -- m1          # Đổi m1 thành m2, m3 hoặc m4
 ```
 
-Nhấn `Ctrl+C` để dừng các tiến trình.
+Chạy riêng từng phần bằng `npm run backend:start` và `npm run frontend:dev`. Maven là tùy chọn; backend không cần thư viện JAR ngoài.
 
-- **Ứng dụng web:** Mở địa chỉ Vite hiển thị trong terminal (mặc định `http://localhost:5173`).
-- **Kiểm tra API:**
-  ```powershell
-  Invoke-RestMethod http://127.0.0.1:8080/api/health
-  ```
+<details>
+<summary><strong>Chạy backend chỉ với JDK 17, không cần npm</strong></summary>
 
-### 3. Các lệnh sử dụng
-
-| Lệnh | Mô tả |
-| --- | --- |
-| `npm run setup` | Kiểm tra JDK 17, biên dịch backend Java và cài gói trong `frontend/` |
-| `npm run dev` | Biên dịch và chạy Java API cùng React frontend |
-| `npm run backend:build` | Biên dịch mã nguồn Java 17 vào `backend/build/classes` |
-| `npm run backend:start` | Chạy riêng HTTP API Java 17 tại `127.0.0.1:8080` |
-| `npm run backend:test` | Chạy kiểm thử đơn vị của 4 thành viên và `IntegrationTest` |
-| `npm run backend:benchmark` | Chạy benchmark CLI sau khi làm nóng JVM (100 / 1.000 / 10.000 / 100.000 mục) |
-| `npm run benchmark:m1` | Đo sâu Hash Table của M1 (Linear, Binary, Hash, hệ số tải và phân bố khóa) |
-| `npm run frontend:dev` | Chỉ chạy máy chủ phát triển React |
-| `npm run frontend:build` | Tạo bản build frontend để triển khai |
-| `npm run check:bridge` | Kiểm tra hợp đồng HTTP/JSON, demo của 4 thành viên và xử lý đồng thời |
-| `npm run demo -- <m1\|m2\|m3\|m4>` | Chạy demo dòng lệnh của từng thành viên |
-
-### 4. Chạy backend không cần npm (chỉ dùng JDK 17)
+Trong PowerShell tại thư mục gốc dự án:
 
 ```powershell
-New-Item -ItemType Directory -Force backend\build\classes | Out-Null
-$files = Get-ChildItem -Path backend\shared,backend\members,backend\benchmark,backend\app,backend\tests -Recurse -Filter *.java | ForEach-Object { $_.FullName }
-javac --release 17 -encoding UTF-8 -d backend\build\classes $files
-java "-Dfile.encoding=UTF-8" -cp backend\build\classes stockflow.app.StockFlowServer 8080
+New-Item -ItemType Directory -Force backend/build/classes | Out-Null
+$sourceDirs = @(
+  'backend/shared', 'backend/members', 'backend/benchmark',
+  'backend/app', 'backend/tests'
+)
+$javaFiles = Get-ChildItem $sourceDirs -Recurse -Filter *.java
+javac --release 17 -encoding UTF-8 -d backend/build/classes $javaFiles.FullName
+java '-Dfile.encoding=UTF-8' -cp backend/build/classes stockflow.app.StockFlowServer 8080
 ```
 
-### 5. Một số lỗi thường gặp
+Backend tự tạo mẫu mặc định còn thiếu, giống khi chạy qua npm. Các lệnh này chỉ khởi động API; giao diện React vẫn cần Node.js.
 
-- **Cổng `8080` đang được sử dụng:** Dừng tiến trình đang chiếm cổng hoặc chạy `java -cp backend\build\classes stockflow.app.StockFlowServer 8081`; nếu đổi cổng, cập nhật proxy trong `frontend/vite.config.ts`.
-- **Thiếu `frontend/node_modules`:** Chạy `npm --prefix frontend install` hoặc `npm run setup`.
-- **PowerShell báo lỗi với `-Dfile.encoding=UTF-8`:** Đặt tùy chọn này trong dấu ngoặc kép: `"-Dfile.encoding=UTF-8"`.
+</details>
 
-## Tài liệu và tham khảo
+<details>
+<summary><strong>Khắc phục lỗi khởi động</strong></summary>
 
-- [Tài liệu thiết kế hệ thống](docs/DESIGN.md)
-- [Phân công công việc và các mốc tiến độ](docs/TASKS.md)
-- [Tài liệu tham khảo và liêm chính học thuật](docs/REFERENCES.md)
-- [Bộ dữ liệu mẫu](backend/data/sample/)
+- **Thiếu Java hoặc javac:** cài JDK và thêm thư mục `bin` vào `PATH`.
+- **Cổng 8080 đang được dùng:** dừng tiến trình cũ, hoặc đặt `$env:PORT = '8081'` trước khi chạy `npm run dev`; proxy frontend tự dùng cổng này. Có thể đặt `STOCKFLOW_API_URL` khi kết nối API ở địa chỉ riêng.
+- **Thiếu gói frontend:** chạy lại `npm run setup`.
+- **Vite báo Node không tương thích:** dùng bản Node LTS đáp ứng yêu cầu phía trên.
+- **Giao diện vẫn hiện dữ liệu cũ:** dữ liệu làm việc được giữ khi restart. Sao lưu trước khi dùng chức năng đặt lại dữ liệu ở trang Hệ thống.
+
+</details>
+
+## Tài liệu đồ án
+
+- [Yêu cầu chính thức: F01–F08 và quy định nộp bài](docs/REQUIREMENTS.md)
+- [Thiết kế hệ thống và phân công](docs/PLAN.md)
+- [Nguồn tham khảo, giấy phép và khai báo hỗ trợ AI](docs/REFERENCES.md)
+- [Dữ liệu tiếng Việt, cách tái tạo và schema CSV](backend/data/README.md)
+- [Hướng dẫn trình bày phần M1](backend/members/m1-trung-nghia/PRESENTATION.md)
