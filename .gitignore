@@ -4,6 +4,9 @@
 /AGENTS.md
 /GUIDE.md
 
+# Local Python virtual environments
+.venv/
+
 # Java build outputs & temporary files
 backend/build/
 target/

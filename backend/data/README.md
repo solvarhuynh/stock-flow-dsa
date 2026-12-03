@@ -12,7 +12,7 @@ Bộ mặc định được sinh bằng Java với seed cố định, không c�
 
 Tên hàng và danh mục bằng tiếng Việt, chẳng hạn **Chuột không dây**, **Bàn phím cơ**, **Bình nước inox**, **Điện tử**, **Gia dụng**, **Văn phòng**. SKU có dạng `SF-000001`. Tên mẫu được đánh số để có các SKU riêng phục vụ thử nghiệm quy mô lớn.
 
-**Toàn bộ tên mẫu, giá, số tồn, ngưỡng cảnh báo và giao dịch là mô phỏng phục vụ học tập.** Không dùng các số liệu này để kết luận về thị trường hay hoạt động của doanh nghiệp. `DataGenerator` dùng seed `20260909` cho sản phẩm, `20260910` cho giao dịch; các giao dịch cập nhật tồn tuần tự rồi mới ghi cặp CSV cuối cùng.
+**Toàn bộ tên mẫu, giá, số tồn, ngưỡng cảnh báo và giao dịch là mô phỏng phục vụ học tập.** Không dùng các số liệu này để kết luận về thị trường hay hoạt động của doanh nghiệp. Bộ sinh dùng seed `20260909` cho sản phẩm, `20260910` cho giao dịch; các giao dịch cập nhật tồn tuần tự rồi mới ghi cặp CSV cuối cùng.
 
 Đã khảo sát [Vietnamese E-commerce Dataset](https://github.com/phuonglt26/Vietnamese-E-commerce-Dataset) và [Tiki Data Analysis](https://github.com/phamkhoa18/tiki-data-analysis). Nguồn thứ nhất chứa dữ liệu đánh giá cảm xúc; nguồn Tiki có danh mục sản phẩm nhưng không có tồn kho và lịch sử nhập/xuất theo schema đề tài. **Bộ mặc định không sao chép dữ liệu từ hai nguồn này.**
 
@@ -30,12 +30,6 @@ Lệnh này ghi lại `sample/` và `sample/demo-small/`, **không thay đổi `
 
 ```powershell
 npm run data:generate -- backend/build/vietnamese-sample
-```
-
-Không có npm, sau khi biên dịch Java:
-
-```powershell
-java '-Dfile.encoding=UTF-8' -cp backend/build/classes stockflow.shared.DataGenerator --vietnamese backend/data/sample
 ```
 
 Để dùng bộ nhỏ khi chạy demo, đặt biến môi trường trước khi chạy:
