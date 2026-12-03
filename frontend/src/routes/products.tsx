@@ -491,7 +491,7 @@ function ProductsPage() {
                   Duyệt nhánh hợp lệ bằng khóa kết hợp (price, SKU), trả về danh sách tăng dần theo giá.
                 </p>
               </div>
-              <ComplexityChip>PriceAVLTree · O(log n + k)</ComplexityChip>
+              <ComplexityChip>Cây AVL · O(log n + k)</ComplexityChip>
             </div>
 
             <div className="mt-4 flex flex-wrap items-end gap-3">

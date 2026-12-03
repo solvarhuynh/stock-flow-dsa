@@ -140,7 +140,7 @@ function ReportsPage() {
                   labelFormatter={(lbl) => `Kỳ: ${lbl}`}
                 />
                 <Legend />
-                <Bar dataKey="revenue" name="Doanh thu (VND)" fill="#087f70" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="revenue" name="Doanh thu (VND)" fill="var(--primary)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

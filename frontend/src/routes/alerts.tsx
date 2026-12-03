@@ -132,7 +132,7 @@ function AlertsPage() {
             </p>
           </div>
           <div className="surface-card p-4">
-            <p className="text-sm text-muted-foreground">Tổng sản phẩm trong StockMinHeap</p>
+            <p className="text-sm text-muted-foreground">Tổng sản phẩm trong Min Heap</p>
             <p className="mt-1 text-2xl font-bold text-slate-950 tnum">
               {formatNumber(topKQuery.data?.heapSize ?? 0)}
             </p>
@@ -159,7 +159,7 @@ function AlertsPage() {
               <div>
                 <h2 className="text-base font-semibold">Top K sản phẩm có tồn kho thấp nhất</h2>
                 <p className="text-sm text-muted-foreground">
-                  Lấy theo thứ tự (tồn kho tăng dần, SKU tăng dần) từ StockMinHeap mà không làm mất
+                  Lấy theo thứ tự (tồn kho tăng dần, SKU tăng dần) từ Min Heap mà không làm mất
                   dữ liệu heap chính. Lưu ý: danh sách này khác với danh sách chạm ngưỡng
                   reorderLevel riêng của từng sản phẩm.
                 </p>

@@ -49,7 +49,7 @@ function SystemPage() {
   const resetMutation = useMutation({
     mutationFn: () => systemApi.resetData(),
     onSuccess: () => {
-      toast.success("Đã khôi phục dữ liệu mẫu ban đầu (backend/data/sample).");
+      toast.success("Đã khôi phục dữ liệu mẫu ban đầu (data/sample).");
       setConfirmResetOpen(false);
       void qc.invalidateQueries();
     },
@@ -270,9 +270,9 @@ function SystemPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Khôi phục dữ liệu mẫu ban đầu?</AlertDialogTitle>
             <AlertDialogDescription>
-              Thao tác này sẽ ghi đè toàn bộ <code className="font-mono">backend/data/local/</code>{" "}
+              Thao tác này sẽ ghi đè toàn bộ <code className="font-mono">data/local/</code>{" "}
               bằng 10.000 sản phẩm và 120 giao dịch gốc từ{" "}
-              <code className="font-mono">backend/data/sample/</code>. Mọi sản phẩm và giao dịch bạn
+              <code className="font-mono">data/sample/</code>. Mọi sản phẩm và giao dịch bạn
               thêm trước đó sẽ bị xóa.
             </AlertDialogDescription>
           </AlertDialogHeader>
