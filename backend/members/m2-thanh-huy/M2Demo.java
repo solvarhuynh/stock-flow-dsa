@@ -18,14 +18,14 @@ public class M2Demo {
         PriceAVLTree avl = new PriceAVLTree();
         String ts = "2026-03-01T08:00:00";
         List<Product> sample = List.of(
-                new Product("AVL-01", "Chuột quang cơ bản", "Electronics", 150_000L, 40, 10, ts, ts),
-                new Product("AVL-02", "Đèn bàn học LED", "Home", 320_000L, 25, 10, ts, ts),
-                new Product("AVL-03", "Bình giữ nhiệt 750ml", "Home", 320_000L, 18, 10, ts, ts), // same price tie-break
-                new Product("AVL-04", "Tai nghe chụp tai", "Electronics", 580_000L, 30, 10, ts, ts),
-                new Product("AVL-05", "Bàn phím cơ 75%", "Electronics", 890_000L, 12, 5, ts, ts),
-                new Product("AVL-06", "Màn hình 24 inch IPS", "Electronics", 2_650_000L, 8, 3, ts, ts),
-                new Product("AVL-07", "Sạc dự phòng 20000mAh", "Electronics", 490_000L, 50, 15, ts, ts),
-                new Product("AVL-08", "Thảm tập Yoga TPE", "Sports", 260_000L, 35, 10, ts, ts)
+                new Product("AVL-01", "Chuột quang cơ bản", "Điện tử", 150_000L, 40, 10, ts, ts),
+                new Product("AVL-02", "Đèn bàn học LED", "Gia dụng", 320_000L, 25, 10, ts, ts),
+                new Product("AVL-03", "Bình giữ nhiệt 750ml", "Gia dụng", 320_000L, 18, 10, ts, ts), // same price tie-break
+                new Product("AVL-04", "Tai nghe chụp tai", "Điện tử", 580_000L, 30, 10, ts, ts),
+                new Product("AVL-05", "Bàn phím cơ 75%", "Điện tử", 890_000L, 12, 5, ts, ts),
+                new Product("AVL-06", "Màn hình 24 inch IPS", "Điện tử", 2_650_000L, 8, 3, ts, ts),
+                new Product("AVL-07", "Sạc dự phòng 20000mAh", "Điện tử", 490_000L, 50, 15, ts, ts),
+                new Product("AVL-08", "Thảm tập Yoga TPE", "Thể thao", 260_000L, 35, 10, ts, ts)
         );
         for (Product p : sample) {
             avl.insert(p);
