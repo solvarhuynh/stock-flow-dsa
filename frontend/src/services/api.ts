@@ -2,17 +2,21 @@ import type {
   AvlSnapshot,
   BenchmarkOperation,
   BenchmarkPoint,
+  ConsistencyReport,
   DashboardSummary,
+  HashSandboxResponse,
   HashSnapshot,
   HealthStatus,
   HeapSnapshot,
   LookupTrace,
   LowStockAlertsResponse,
+  M1HashBenchmarkReport,
   ModuleMember,
   OperationLogEntry,
   PriceRangeResponse,
   Product,
   ProductListResponse,
+  RehashDemoResponse,
   RevenueReportResponse,
   StackSnapshot,
   TopLowStockResponse,
@@ -101,9 +105,10 @@ export const transactionApi = {
     limit?: number;
   } = {}) => call<TransactionHistoryResponse>("transaction_history", params),
 
-  undoLatest: () =>
+  undoLatest: (expectedId?: string) =>
     call<{ undoneTransaction: Transaction; product: Product; undoStackSize: number }>(
       "transaction_undo",
+      { expectedId },
     ),
 };
 
@@ -120,6 +125,10 @@ export const reportApi = {
 export const visualizerApi = {
   getHashSnapshot: (limit = 24, key = "") =>
     call<HashSnapshot>("hash_snapshot", { limit, key }),
+  getHashRehashDemo: () =>
+    call<RehashDemoResponse>("hash_rehash_demo"),
+  runHashSandbox: (payload: { op: "snapshot" | "insert" | "search" | "delete" | "reset"; sku?: string; name?: string; price?: number }) =>
+    call<HashSandboxResponse>("hash_sandbox", payload),
   getAvlSnapshot: (maxDepth = 4, minPrice?: number, maxPrice?: number) =>
     call<AvlSnapshot>("avl_snapshot", {
       maxDepth,
@@ -151,6 +160,9 @@ export const benchmarkApi = {
     },
     signal?: AbortSignal,
   ) => call<BenchmarkPoint[]>("benchmark_run", payload, signal),
+
+  runM1HashSuite: (payload: { sizes?: number[]; iterations?: number; warmup?: boolean } = {}) =>
+    call<M1HashBenchmarkReport>("hash_benchmark_m1", payload),
 
   getHistory: () => call<BenchmarkPoint[]>("benchmark_history"),
 
@@ -191,6 +203,7 @@ export const systemApi = {
     return { ...health, latencyMs: Number((performance.now() - start).toFixed(2)) };
   },
   resetData: () => call<boolean>("reset"),
+  checkConsistency: () => call<ConsistencyReport>("consistency_check"),
   ping: async () => {
     const start = performance.now();
     await call<{ ok: boolean }>("ping");

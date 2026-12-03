@@ -146,12 +146,23 @@ export interface HashBucketEntry {
   name: string;
   price: number;
   stock: number;
+  hashValue?: string;
 }
 
 export interface HashBucketView {
   index: number;
+  chainLength?: number;
   collision: boolean;
   entries: HashBucketEntry[];
+}
+
+export interface RehashRecord {
+  rehashIndex: number;
+  oldCapacity: number;
+  newCapacity: number;
+  sizeAtRehash: number;
+  loadFactorBefore: number;
+  loadFactorAfter: number;
 }
 
 export interface HashSnapshot {
@@ -160,12 +171,100 @@ export interface HashSnapshot {
   loadFactor: number;
   loadFactorThreshold: number;
   usedBuckets: number;
+  emptyBuckets?: number;
+  collisionBuckets: number;
+  collisionEntries: number;
+  maxChainLength: number;
+  avgNonEmptyChainLength?: number;
+  chainDistribution?: Record<string, number>;
+  rehashCount: number;
+  lastRehash?: RehashRecord | null;
+  focusBucket: number;
+  buckets: HashBucketView[];
+}
+
+export interface RehashDemoResponse {
+  triggerProduct: Product;
+  explanation: string;
+  beforeRehash: HashSnapshot;
+  afterRehash: HashSnapshot;
+}
+
+export interface HashSandboxResponse {
+  op: string;
+  message: string;
+  rehashed: boolean;
+  trace: LookupTrace | null;
+  snapshot: HashSnapshot;
+}
+
+export interface ConsistencyReport {
+  consistent: boolean;
+  hashTableSize: number;
+  avlSize: number;
+  heapSize: number;
+  avlValid: boolean;
+  heapValid: boolean;
+  issueCount: number;
+  issues: string[];
+}
+
+export interface M1ScalingRow {
+  datasetSize: number;
+  hashBuildMs: number;
+  binarySortMs: number;
+  linearHitMs: number;
+  binaryHitMs: number;
+  hashHitMs: number;
+  linearMissMs: number;
+  binaryMissMs: number;
+  hashMissMs: number;
+  hashInsertMs: number;
+  hashDeleteMs: number;
+  speedupVsLinearHit: number;
+  speedupVsBinaryHit: number;
+  capacity: number;
+  loadFactor: number;
   collisionBuckets: number;
   collisionEntries: number;
   maxChainLength: number;
   rehashCount: number;
-  focusBucket: number;
-  buckets: HashBucketView[];
+}
+
+export interface M1LoadFactorRow {
+  threshold: number;
+  datasetSize: number;
+  capacity: number;
+  actualLoadFactor: number;
+  rehashCount: number;
+  collisionBuckets: number;
+  collisionEntries: number;
+  maxChainLength: number;
+  avgChainLength: number;
+  buildMs: number;
+  hitSearchMs: number;
+  missSearchMs: number;
+}
+
+export interface M1KeyDistributionRow {
+  distribution: string;
+  datasetSize: number;
+  capacity: number;
+  usedBuckets: number;
+  collisionBuckets: number;
+  collisionEntries: number;
+  maxChainLength: number;
+  avgChainLength: number;
+  avgHitSearchMs: number;
+}
+
+export interface M1HashBenchmarkReport {
+  member: string;
+  iterations: number;
+  warmup: boolean;
+  scalingComparison: M1ScalingRow[];
+  loadFactorImpact: M1LoadFactorRow[];
+  keyDistributionImpact: M1KeyDistributionRow[];
 }
 
 export interface AvlNodeView {
@@ -262,6 +361,7 @@ export interface HealthStatus {
   undoStackSize: number;
   avlBalanced: boolean;
   heapValid: boolean;
+  consistent?: boolean;
   latencyMs?: number;
 }
 
