@@ -64,22 +64,22 @@ export const benchmarkInfo: Record<
   { dsa: string; baseline: string; description: string }
 > = {
   hash_lookup: {
-    dsa: "ProductHashTable — O(1) TB",
+    dsa: "Bảng băm — O(1) TB",
     baseline: "Linear Search — O(n)",
     description: "Tra cứu sản phẩm chính xác theo mã SKU.",
   },
   avl_range: {
-    dsa: "PriceAVLTree — O(log n + k)",
+    dsa: "Cây AVL — O(log n + k)",
     baseline: "Duyệt toàn bộ + Merge Sort — O(n + k log k)",
     description: "Tìm danh sách sản phẩm trong khoảng giá tăng dần.",
   },
   heap_peek: {
-    dsa: "StockMinHeap.peek() — O(1)",
+    dsa: "heap.peek() — O(1)",
     baseline: "Duyệt toàn bộ danh sách — O(n)",
     description: "Lấy sản phẩm có mức tồn kho thấp nhất.",
   },
   heap_topk: {
-    dsa: "StockMinHeap.getTopK(10) — O(k log k)",
+    dsa: "heap.getTopK(10) — O(k log k)",
     baseline: "Merge Sort toàn bộ danh sách — O(n log n)",
     description: "Lấy Top 10 sản phẩm tồn kho thấp nhất mà không làm thay đổi heap.",
   },

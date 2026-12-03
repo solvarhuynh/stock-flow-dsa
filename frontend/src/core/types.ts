@@ -1,6 +1,6 @@
 /**
  * Shared TypeScript contracts for StockFlow — Inventory Management System.
- * Matches the Java 17 StockFlowServer HTTP/JSON API.
+ * Matches the Java 17 server HTTP/JSON API.
  */
 
 export type StockStatus = "in_stock" | "low_stock" | "out_of_stock";

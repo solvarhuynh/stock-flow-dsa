@@ -54,7 +54,7 @@ export function HeapTree({
         viewBox={`0 0 ${SVG_WIDTH} ${svgHeight}`}
         className="mx-auto block h-auto min-w-[780px] w-full max-w-[960px]"
         role="img"
-        aria-label="Sơ đồ cây nhị phân StockMinHeap"
+        aria-label="Sơ đồ cây nhị phân Min Heap"
       >
         {/* Parent -> Child edges */}
         {visible.map((node) => {

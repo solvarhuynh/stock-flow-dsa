@@ -66,9 +66,9 @@ function PerformancePage() {
       }),
     onSuccess: (data) => {
       setM1Report(data);
-      toast.success("Hoàn tất benchmark chuyên sâu M1 (Linear vs Binary vs Hash Table).");
+      toast.success("Hoàn tất benchmark tìm kiếm (M2) (Linear vs Binary vs Hash Table).");
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Chạy benchmark M1 thất bại."),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Chạy benchmark tìm kiếm thất bại."),
   });
 
   const history = useQuery({
@@ -154,7 +154,7 @@ function PerformancePage() {
       <Tabs defaultValue="general" className="space-y-4">
         <TabsList>
           <TabsTrigger value="general">So sánh 4 phép toán</TabsTrigger>
-          <TabsTrigger value="m1-deep">Chuyên sâu M1: Linear vs Binary vs Hash Table</TabsTrigger>
+          <TabsTrigger value="m1-deep">Tìm kiếm M2: Linear vs Binary vs Hash Table</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general" className="space-y-5">
@@ -317,7 +317,7 @@ function PerformancePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold">
-                  Benchmark chuyên sâu M1 — Linear Search vs Binary Search vs Custom Hash Table
+                  Benchmark tìm kiếm (M2) — Linear Search vs Binary Search vs Custom Hash Table
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   Đo trên 100 / 1.000 / 10.000 / 100.000 sản phẩm: tìm tồn tại (Hit), không tồn tại
@@ -330,14 +330,14 @@ function PerformancePage() {
                 className="gap-1.5"
               >
                 <Play className="h-4 w-4" aria-hidden />
-                {runM1Suite.isPending ? "Đang đo 100..100.000 SP…" : "Chạy bộ đo chuyên sâu M1"}
+                {runM1Suite.isPending ? "Đang đo 100..100.000 SP…" : "Chạy bộ đo tìm kiếm (M2)"}
               </Button>
             </div>
 
             {!m1Report ? (
               <div className="mt-4">
                 <EmptyState
-                  title="Chưa chạy bộ đo chuyên sâu M1"
+                  title="Chưa chạy bộ đo tìm kiếm (M2)"
                   description="Nhấn nút trên để thực thi trực tiếp HashBenchmark trên JVM Java 17."
                 />
               </div>
@@ -345,7 +345,7 @@ function PerformancePage() {
               <div className="mt-5 space-y-6">
                 <div>
                   <h3 className="text-sm font-semibold">
-                    1. So sánh Linear Search vs Binary Search vs ProductHashTable (ms)
+                    1. So sánh Linear Search vs Binary Search vs Hash Table (ms)
                   </h3>
                   <div className="mt-2 overflow-x-auto rounded-md border border-border">
                     <Table className="min-w-[860px]">

@@ -13,7 +13,7 @@ export const DEMO_STEPS: DemoStep[] = [
   { title: "Cảnh báo tồn kho & Top K Min Heap (M4)", route: "/alerts" },
   { title: "Báo cáo doanh thu theo ngày / tháng (M3)", route: "/reports" },
   { title: "Trực quan 4 cấu trúc dữ liệu", route: "/visualizer" },
-  { title: "Đánh giá hiệu năng (Benchmark)", route: "/performance" },
+  { title: "Đánh giá tìm kiếm (M2) & Heap (M4)", route: "/performance" },
 ];
 
 interface DefenseModeValue {

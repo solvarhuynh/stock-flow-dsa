@@ -120,7 +120,7 @@ function HashTab() {
       <section className="surface-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold">ProductHashTable (M1 · Huỳnh Trung Nghĩa)</h2>
+            <h2 className="text-base font-semibold">Bảng băm — Hash Table (M1 · Huỳnh Trung Nghĩa)</h2>
             <p className="text-sm text-muted-foreground">
               Separate Chaining với hàm băm djb2 63-bit và tự động Rehash theo số nguyên tố khi load
               factor &gt; 0.75. Dữ liệu 100% từ Java backend.
@@ -150,7 +150,7 @@ function HashTab() {
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-slate-700">
               <span>
                 <strong>Chế độ Sandbox Java riêng biệt:</strong> Thêm, tìm, xóa và kích hoạt Rehash
-                ngay trên <code className="font-mono">ProductHashTable(4, 0.75)</code> trong RAM mà{" "}
+                ngay trên <code className="font-mono">hash(4, 0.75)</code> trong RAM mà{" "}
                 <strong>không làm thay đổi dữ liệu kho thật hay file CSV</strong>.
               </span>
               <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ function HashTab() {
             {showRehashDemo ? (
               <div className="rounded-md border border-primary/25 bg-slate-50/70 p-4">
                 <h3 className="text-sm font-semibold text-primary">
-                  So sánh trực tiếp Trước & Sau Rehash (Java ProductHashTable(4, 0.75))
+                  So sánh trực tiếp Trước & Sau Rehash (Java hash(4, 0.75))
                 </h3>
                 {rehashDemo.isPending ? (
                   <LoadingBlock rows={2} className="mt-2" />
@@ -506,7 +506,7 @@ function AvlTreeDiagram({ nodes }: { nodes: AvlNodeView[] }) {
         viewBox={`0 0 ${AVL_SVG_W} ${svgH}`}
         className="mx-auto block h-auto min-w-[780px] w-full max-w-[960px]"
         role="img"
-        aria-label="Sơ đồ cây nhị phân tìm kiếm cân bằng PriceAVLTree"
+        aria-label="Sơ đồ cây nhị phân tìm kiếm cân bằng AVL"
       >
         {nodes.map((node) => {
           if (!node.parentId) return null;
@@ -635,7 +635,7 @@ function AvlTab() {
     <section className="surface-card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold">PriceAVLTree (M2 · Huỳnh Thanh Huy)</h2>
+          <h2 className="text-base font-semibold">Cây AVL (M2 · Huỳnh Thanh Huy)</h2>
           <p className="text-sm text-muted-foreground">
             Cây nhị phân tìm kiếm tự cân bằng khóa kết hợp (price, SKU). Hiển thị 4 tầng trên cùng
             với liên kết con trái (L) / con phải (R), chiều cao h và hệ số cân bằng BF.
@@ -766,9 +766,9 @@ function HeapTab() {
     <section className="surface-card space-y-5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold">StockMinHeap (M4 · Phùng Anh Khôi)</h2>
+          <h2 className="text-base font-semibold">Min Heap (M4 · Phùng Anh Khôi)</h2>
           <p className="text-sm text-muted-foreground">
-            Binary Min Heap sắp theo (tồn kho tăng dần, SKU tăng dần) kèm SkuIndexMap tự cài đặt.
+            Binary Min Heap sắp theo (tồn kho tăng dần, SKU tăng dần) kèm heap_index tự cài đặt.
             Tổng: {formatNumber(snap.data.size)} phần tử ({snap.data.isValid ? "Hợp lệ" : "Lỗi"}).
           </p>
         </div>
@@ -782,7 +782,7 @@ function HeapTab() {
           <div>
             <h3 className="text-sm font-semibold">Top K sản phẩm tồn kho thấp nhất (không phá hủy Heap)</h3>
             <p className="text-sm text-muted-foreground">
-              Gọi <code className="font-mono">StockMinHeap.getTopK(k)</code> bằng heap phụ $O(k \log k)$.
+              Gọi <code className="font-mono">heap.getTopK(k)</code> bằng heap phụ $O(k \log k)$.
             </p>
           </div>
           <Select value={topK} onValueChange={setTopK}>
@@ -869,7 +869,7 @@ function StackTab() {
     <section className="surface-card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold">TransactionStack — Undo (M3 · Lê Quang Huy)</h2>
+          <h2 className="text-base font-semibold">Ngăn xếp — Stack Undo (M3 · Lê Quang Huy)</h2>
           <p className="text-sm text-muted-foreground">
             Ngăn xếp LIFO danh sách liên kết đơn: <strong>push()</strong> khi nhập/xuất thành công,{" "}
             <strong>peek()</strong> xem đỉnh, <strong>pop()</strong> chỉ khi Undo hợp lệ. Tổng:{" "}
