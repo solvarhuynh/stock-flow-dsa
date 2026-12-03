@@ -10,7 +10,9 @@ import stockflow.members.m4.M4Test;
  */
 public class TestRunner {
     public static void main(String[] args) throws Exception {
-        int total = 0;
+        stockflow.shared.DataGenerator.ensureDefaultSamples();
+        int total = DataGeneratorTest.runAll();
+        System.out.println("[PASS] DataGeneratorTest (Tiếng Việt, seed và tồn kho): " + total + " test");
 
         int m1 = M1Test.runAll();
         System.out.println("[PASS] M1 (Huỳnh Trung Nghĩa - HashTable & CSV): " + m1 + " tests");
