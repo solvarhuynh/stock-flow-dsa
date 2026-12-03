@@ -1,16 +1,26 @@
 .DS_Store
 
-# Java build outputs & runtime working data
+# Local AI context and personal study guide
+/AGENTS.md
+/GUIDE.md
+
+# Java build outputs & temporary files
 backend/build/
-backend/target/
-backend/data/local/
+target/
+out/
 *.class
 *.jar
+*.tmp
 
-# Frontend dependencies & build outputs
+# Frontend dependencies, build & tool cache
 node_modules/
 frontend/node_modules/
 frontend/dist/
+frontend/.tanstack/
+
+# Local runtime working data
+/backend/data/*
+!/backend/data/README.md
 
 # Logs & archives
 *.log
