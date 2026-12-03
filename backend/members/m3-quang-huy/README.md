@@ -1,51 +1,48 @@
-# M3 — Lê Quang Huy (25110211)
+# M3 · Giao dịch, Stack và doanh thu
 
-## Vai trò
+**Lê Quang Huy · 25110211**
 
-Phụ trách **Inventory Transactions, Undo Stack & Revenue Reports** (F04, F05, F07, F08): thiết kế mô hình `Transaction`, xử lý nghiệp vụ Nhập/Xuất kho, lưu lịch sử CSV, tự cài đặt `TransactionStack` hỗ trợ hoàn tác (Undo) và thống kê doanh thu theo ngày/tháng.
+Phụ trách **R04, R05, A01, A02**: nhập/xuất, lịch sử CSV, Undo và doanh thu. Các chức năng cùng dùng lịch sử giao dịch nên giữ trong một module.
 
-## Các file phụ trách
+## Đọc file nào?
 
-- [Transaction.java](../../shared/Transaction.java) — Mô hình giao dịch lưu snapshot tên, đơn giá và tồn kho trước/sau.
-- [TransactionStack.java](TransactionStack.java) — Ngăn xếp LIFO danh sách liên kết đơn tự cài đặt (không dùng `java.util.Stack` hay `ArrayDeque`).
-- [TransactionCsvStorage.java](TransactionCsvStorage.java) — Đọc/ghi `transactions.csv` chuẩn UTF-8 an toàn.
-- [TransactionService.java](TransactionService.java) — Nghiệp vụ `IN`, `OUT`, kiểm tra tồn kho, kiểm tra tràn số, thực thi Undo và tái tạo Stack khi khởi động lại.
-- [RevenueService.java](RevenueService.java) — Thống kê doanh thu theo ngày/tháng, tổng số lượng nhập/xuất, tổng giá trị tồn kho.
-- [M3Demo.java](M3Demo.java) và [M3Test.java](M3Test.java).
-- Giao diện liên quan: [transactions.tsx](../../../frontend/src/routes/transactions.tsx) và [reports.tsx](../../../frontend/src/routes/reports.tsx).
+Đọc **demo → stack → transactions → revenue → test**.
 
-## Cấu trúc dữ liệu & Quy tắc nghiệp vụ
+- [demo.java](demo.java): nhập 15, xuất 6, thử xuất vượt tồn, sau đó Undo.
+- [stack.java](stack.java): ngăn xếp liên kết tự viết, `push`, `peek`, `pop` theo LIFO.
+- [transactions.java](transactions.java): nhập/xuất/Undo, giữ lịch sử, dựng lại Stack; lớp `csv` cuối file đọc/ghi giao dịch.
+- [revenue.java](revenue.java): doanh thu tổng hợp, theo ngày/tháng từ các lần xuất còn hiệu lực.
+- [test.java](test.java): 7 kiểm thử về LIFO, tồn kho, từ chối sai, Undo, doanh thu và demo.
 
-- **TransactionStack:** Danh sách liên kết đơn trỏ ở `top`. Giao dịch thành công sẽ được `push()`; khi khởi động lại hệ thống, Stack được tái tạo từ các giao dịch `ACTIVE` trong `transactions.csv`.
-- **An toàn Undo:**
-  - Chỉ hoàn tác giao dịch ở đỉnh Stack (`ACTIVE`); không cho Undo một giao dịch hai lần.
-  - Nếu sản phẩm đã bị xóa hoặc Undo giao dịch `IN` khiến tồn kho âm → từ chối (HTTP 409) và giữ nguyên Stack.
-  - Khi Undo thành công, cập nhật trạng thái giao dịch sang `UNDONE` (giữ nguyên dấu vết lịch sử) rồi mới `pop()`.
-- **Doanh thu:** Chỉ tính giao dịch `OUT` ở trạng thái `ACTIVE`, dùng `totalAmount` snapshot tại thời điểm bán (không dùng giá hiện tại, không tính `IN`, không tính `UNDONE`). Phân biệt rõ **doanh thu** với **lợi nhuận**.
+Phối hợp: M3 phụ trách nhập/xuất/Undo trong [actions.java](../../app/actions.java), lưu/khôi phục giao dịch cùng nhóm trong [inventory_csv.java](../../app/inventory_csv.java), các trang [giao dịch](../../../frontend/src/routes/transactions.tsx) và [báo cáo](../../../frontend/src/routes/reports.tsx).
 
-## Độ phức tạp
+## Chạy thử
 
-| Thao tác | Thời gian | Ghi chú |
-| --- | --- | --- |
-| `Stack.push / pop / peek` | $O(1)$ | Danh sách liên kết đơn ở đỉnh |
-| `recordStockIn / Out` | $O(1)$ | Chưa gồm cập nhật Min Heap $O(\log n)$ và ghi CSV |
-| `undoLatest` | $O(1)$ | Chưa gồm tra cứu SKU $O(1)$, cập nhật Heap $O(\log n)$ |
-| `buildDaily / MonthlyReport` | $O(t d + p + d \log d)$ | `t` giao dịch, `p` sản phẩm, `d` kỳ báo cáo; tìm kỳ bằng duyệt tuyến tính |
-
-## Cách chạy Demo & Test
+Chạy tại thư mục gốc repository:
 
 ```powershell
-# Chạy demo M3 qua npm
 npm run demo -- m3
-
-# Chạy trực tiếp unit test của M3 (sau khi build)
 npm run backend:build
-java "-Dfile.encoding=UTF-8" -cp backend\build\classes stockflow.members.m3.M3Test
+java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.members.m3.test
 ```
 
-## Điểm cần nắm khi vấn đáp
+Demo in từng bước bằng tiếng Việt và chạy trong RAM. Thêm `--json` khi cần dữ liệu thô. Lưu bền vững được kiểm tra qua web và kiểm thử tích hợp.
 
-1. Vì sao phải lưu snapshot `unitPrice` và `productName` trong `Transaction` thay vì lấy từ `Product` hiện tại?
-2. Tại sao Undo chỉ đánh dấu `UNDONE` thay vì xóa hẳn dòng giao dịch khỏi lịch sử?
-3. Trong trường hợp nào Undo bị từ chối? Tại sao chỉ `pop()` sau khi mọi kiểm tra đều hợp lệ?
-4. Doanh thu trong hệ thống khác gì với lợi nhuận?
+## Trình bày trong 2 phút
+
+Đọc theo **tồn kho → Stack → doanh thu**, không đọc các trường JSON.
+
+1. **Ban đầu (15 giây):** bàn phím có **20 cái**, đơn giá **950.000đ**; Stack rỗng.
+2. **Nhập (25 giây):** nhập **15** → tồn **35**. Giao dịch nhập lên đỉnh Stack; doanh thu vẫn **0đ**.
+3. **Xuất (25 giây):** xuất **6** → tồn **29**, doanh thu **5.700.000đ**. Giao dịch xuất nằm trên giao dịch nhập.
+4. **Chặn lỗi (20 giây):** thử xuất **30** khi chỉ có **29** → từ chối **409**. Tồn, số giao dịch và Stack đều giữ nguyên.
+5. **Undo (35 giây):** hoàn lại **6** của lần xuất mới nhất → tồn **35**, doanh thu **0đ**. Lịch sử vẫn có 2 dòng, dòng xuất mang `UNDONE`; Stack còn lần nhập.
+
+Khi mở code, tập trung **`recordStockOut`, `undoLatest`, `loadHistory`** và điều kiện tính doanh thu. Demo web nên dùng SKU thử riêng.
+
+## Cần trả lời được
+
+- **Vì sao Stack?** Undo lần mới nhất trước: LIFO. `push`, `peek`, `pop` O(1), nhưng toàn bộ Undo còn cập nhật Heap O(log n) và lưu CSV O(n + t).
+- **Undo có xóa lịch sử không?** Không. Đánh dấu `UNDONE`, bỏ khỏi Stack; khởi động lại chỉ đưa `ACTIVE` vào Stack.
+- **Khi nào từ chối Undo?** Stack rỗng, sản phẩm đã xóa, giao dịch không còn hiệu lực hoặc hoàn tác lần nhập làm tồn âm.
+- **Doanh thu có phải lợi nhuận?** Không. Chỉ cộng `OUT` + `ACTIVE` theo giá lúc giao dịch; sửa giá sản phẩm sau đó không đổi doanh thu cũ.
