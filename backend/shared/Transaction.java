@@ -3,16 +3,11 @@ package stockflow.shared;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Shared Transaction domain model (designed by M3 - Le Quang Huy).
- * Stores snapshots of product name and unit price at transaction time
- * so revenue reports remain accurate even if product details change later.
- */
-public class Transaction {
+public class transaction {
     private final String id;
     private final String sku;
     private final String productName;
-    private final TransactionType type;
+    private final transaction_type type;
     private final int quantity;
     private final long unitPrice;
     private final long totalAmount;
@@ -20,13 +15,13 @@ public class Transaction {
     private final int stockAfter;
     private final String createdAt;
     private final String note;
-    private TransactionStatus status;
+    private transaction_status status;
 
-    public Transaction(
+    public transaction(
             String id,
             String sku,
             String productName,
-            TransactionType type,
+            transaction_type type,
             int quantity,
             long unitPrice,
             long totalAmount,
@@ -34,7 +29,7 @@ public class Transaction {
             int stockAfter,
             String createdAt,
             String note,
-            TransactionStatus status) {
+            transaction_status status) {
         this.id = id;
         this.sku = sku;
         this.productName = productName;
@@ -46,58 +41,23 @@ public class Transaction {
         this.stockAfter = stockAfter;
         this.createdAt = createdAt;
         this.note = note == null ? "" : note;
-        this.status = status == null ? TransactionStatus.ACTIVE : status;
+        this.status = status == null ? transaction_status.ACTIVE : status;
     }
 
-    public String getId() {
-        return id;
-    }
+    public String getId() { return id; }
+    public String getSku() { return sku; }
+    public String getProductName() { return productName; }
+    public transaction_type getType() { return type; }
+    public int getQuantity() { return quantity; }
+    public long getUnitPrice() { return unitPrice; }
+    public long getTotalAmount() { return totalAmount; }
+    public int getStockBefore() { return stockBefore; }
+    public int getStockAfter() { return stockAfter; }
+    public String getCreatedAt() { return createdAt; }
+    public String getNote() { return note; }
+    public transaction_status getStatus() { return status; }
 
-    public String getSku() {
-        return sku;
-    }
-
-    public String getProductName() {
-        return productName;
-    }
-
-    public TransactionType getType() {
-        return type;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public long getUnitPrice() {
-        return unitPrice;
-    }
-
-    public long getTotalAmount() {
-        return totalAmount;
-    }
-
-    public int getStockBefore() {
-        return stockBefore;
-    }
-
-    public int getStockAfter() {
-        return stockAfter;
-    }
-
-    public String getCreatedAt() {
-        return createdAt;
-    }
-
-    public String getNote() {
-        return note;
-    }
-
-    public TransactionStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(TransactionStatus status) {
+    public void setStatus(transaction_status status) {
         this.status = status;
     }
 
