@@ -5,23 +5,12 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import stockflow.shared.Product;
-import stockflow.shared.Transaction;
-import stockflow.shared.TransactionStatus;
-import stockflow.shared.TransactionType;
+import stockflow.shared.product;
+import stockflow.shared.transaction;
+import stockflow.shared.transaction_status;
+import stockflow.shared.transaction_type;
 
-/**
- * Computes daily and monthly revenue reports from Transaction history.
- *
- * Conventions:
- * - Only ACTIVE OUT transactions count as sales revenue.
- * - Uses snapshot totalAmount (unitPrice * quantity at transaction time), NOT current product price.
- * - IN transactions and UNDONE transactions are strictly excluded from revenue.
- * - Revenue is gross sales revenue (not net profit, as cost-of-goods-sold is not modeled).
- *
- * Member: M3 - Le Quang Huy (25110211)
- */
-public class RevenueService {
+public class revenue {
 
     public static final class BucketAccumulator {
         final String period;
@@ -51,7 +40,7 @@ public class RevenueService {
         }
     }
 
-    public Map<String, Object> buildSummary(List<Transaction> transactions, List<Product> products) {
+    public Map<String, Object> buildSummary(List<transaction> transactions, List<product> products) {
         long totalRevenue = 0L;
         long totalInQty = 0L;
         long totalOutQty = 0L;
@@ -60,13 +49,13 @@ public class RevenueService {
         int activeInCount = 0;
         int activeOutCount = 0;
 
-        for (Transaction tx : transactions) {
-            if (tx.getStatus() == TransactionStatus.UNDONE) {
+        for (transaction tx : transactions) {
+            if (tx.getStatus() == transaction_status.UNDONE) {
                 undoneCount++;
                 continue;
             }
             activeCount++;
-            if (tx.getType() == TransactionType.OUT) {
+            if (tx.getType() == transaction_type.OUT) {
                 totalRevenue = Math.addExact(totalRevenue, tx.getTotalAmount());
                 totalOutQty += tx.getQuantity();
                 activeOutCount++;
@@ -77,7 +66,7 @@ public class RevenueService {
         }
 
         long totalInventoryValue = 0L;
-        for (Product p : products) {
+        for (product p : products) {
             totalInventoryValue = Math.addExact(totalInventoryValue, p.getInventoryValue());
         }
 
@@ -97,28 +86,23 @@ public class RevenueService {
         return summary;
     }
 
-    public Map<String, Object> buildDailyReport(List<Transaction> transactions, List<Product> products) {
-        return buildGroupedReport(transactions, products, 10, "daily");
-    }
-
-    public Map<String, Object> buildMonthlyReport(List<Transaction> transactions, List<Product> products) {
-        return buildGroupedReport(transactions, products, 7, "monthly");
-    }
+    public Map<String, Object> buildDailyReport(List<transaction> transactions, List<product> products) { return buildGroupedReport(transactions, products, 10, "daily"); }
+    public Map<String, Object> buildMonthlyReport(List<transaction> transactions, List<product> products) { return buildGroupedReport(transactions, products, 7, "monthly"); }
 
     private Map<String, Object> buildGroupedReport(
-            List<Transaction> transactions, List<Product> products, int prefixLen, String granularity) {
+            List<transaction> transactions, List<product> products, int prefixLen, String granularity) {
         List<BucketAccumulator> buckets = new ArrayList<>();
-        for (Transaction tx : transactions) {
+        for (transaction tx : transactions) {
             String created = tx.getCreatedAt();
             String period = created != null && created.length() >= prefixLen
                     ? created.substring(0, prefixLen)
                     : "unknown";
             BucketAccumulator bucket = findOrCreate(buckets, period);
-            if (tx.getStatus() == TransactionStatus.UNDONE) {
+            if (tx.getStatus() == transaction_status.UNDONE) {
                 bucket.undoneTransactions++;
                 continue;
             }
-            if (tx.getType() == TransactionType.OUT) {
+            if (tx.getType() == transaction_type.OUT) {
                 bucket.revenue = Math.addExact(bucket.revenue, tx.getTotalAmount());
                 bucket.totalOutQuantity += tx.getQuantity();
                 bucket.outTransactions++;

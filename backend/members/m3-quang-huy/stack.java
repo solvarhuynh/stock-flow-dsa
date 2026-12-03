@@ -4,21 +4,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import stockflow.shared.Transaction;
+import stockflow.shared.transaction;
 
-/**
- * Custom singly-linked LIFO Stack for Undo of inventory transactions.
- * All core operations (push, pop, peek, isEmpty, size) run in O(1) time.
- * Built without java.util.Stack or java.util.ArrayDeque.
- *
- * Member: M3 - Le Quang Huy (25110211)
- */
-public class TransactionStack {
+public class stack {
     private static final class Node {
-        final Transaction data;
+        final transaction data;
         final Node next;
 
-        Node(Transaction data, Node next) {
+        Node(transaction data, Node next) {
             this.data = data;
             this.next = next;
         }
@@ -27,7 +20,7 @@ public class TransactionStack {
     private Node top;
     private int size;
 
-    public void push(Transaction transaction) {
+    public void push(transaction transaction) {
         if (transaction == null) {
             throw new IllegalArgumentException("Giao dịch không được null.");
         }
@@ -35,39 +28,28 @@ public class TransactionStack {
         size++;
     }
 
-    public Transaction pop() {
+    public transaction pop() {
         if (top == null) {
             return null;
         }
-        Transaction item = top.data;
+        transaction item = top.data;
         top = top.next;
         size--;
         return item;
     }
 
-    public Transaction peek() {
-        return top == null ? null : top.data;
-    }
-
-    public boolean isEmpty() {
-        return top == null;
-    }
-
-    public int size() {
-        return size;
-    }
+    public transaction peek() { return top == null ? null : top.data; }
+    public boolean isEmpty() { return top == null; }
+    public int size() { return size; }
 
     public void clear() {
         top = null;
         size = 0;
     }
 
-    /**
-     * Returns top-to-bottom view of up to limit transactions without modifying the stack.
-     */
-    public List<Transaction> toList(int limit) {
+    public List<transaction> toList(int limit) {
         int safeLimit = Math.max(0, limit);
-        List<Transaction> result = new ArrayList<>();
+        List<transaction> result = new ArrayList<>();
         Node current = top;
         while (current != null && result.size() < safeLimit) {
             result.add(current.data);
