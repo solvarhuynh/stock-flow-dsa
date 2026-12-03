@@ -1,10 +1,10 @@
 package stockflow.shared;
 
-public enum TransactionStatus {
+public enum transaction_status {
     ACTIVE,
     UNDONE;
 
-    public static TransactionStatus parse(String raw) {
+    public static transaction_status parse(String raw) {
         if (raw == null || raw.isBlank()) {
             return ACTIVE;
         }
@@ -15,6 +15,6 @@ public enum TransactionStatus {
         if ("UNDONE".equals(normalized)) {
             return UNDONE;
         }
-        throw new ApiException(400, "Trạng thái giao dịch không hợp lệ: " + raw);
+        throw new api_error(400, "Trạng thái giao dịch không hợp lệ: " + raw);
     }
 }
