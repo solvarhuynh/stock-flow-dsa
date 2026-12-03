@@ -16,16 +16,20 @@ import java.util.Random;
  *    reorder levels, and realistic simulated transaction history.
  */
 public final class DataGenerator {
+    // Danh mục khớp với từng tên hàng; toàn bộ là dữ liệu mô phỏng.
     private static final String[] CATEGORIES = {
-        "Electronics", "Home", "Health", "Clothing", "Sports", "Office", "Accessories"
+        "Điện tử", "Điện tử", "Gia dụng", "Điện tử",
+        "Gia dụng", "Thể thao", "Điện tử", "Thời trang",
+        "Phụ kiện", "Điện tử", "Gia dụng", "Gia dụng",
+        "Gia dụng", "Văn phòng", "Sức khỏe", "Điện tử"
     };
     private static final String[] BASE_NAMES = {
-        "Wireless Mouse", "Mechanical Keyboard", "LED Desk Lamp", "USB-C Hub",
-        "Cotton Bedsheet", "Yoga Mat", "Power Bank 20000mAh", "Running Shoes",
-        "Smart Watch Band", "Bluetooth Speaker", "Coffee Grinder", "Air Purifier Filter",
-        "Stainless Water Bottle", "Ergonomic Chair Cushion", "Digital Thermometer",
-        "Noise Cancelling Earbuds"
+        "Chuột không dây", "Bàn phím cơ", "Đèn bàn LED", "Bộ chia USB-C",
+        "Bộ ga giường cotton", "Thảm tập yoga", "Pin sạc dự phòng 20.000 mAh", "Giày chạy bộ",
+        "Dây đồng hồ thông minh", "Loa Bluetooth", "Máy xay cà phê", "Lõi lọc không khí",
+        "Bình nước inox", "Đệm ghế văn phòng", "Nhiệt kế điện tử", "Tai nghe chống ồn"
     };
+    private static final int[] BASE_PRICE_STEPS = {50, 170, 60, 90, 140, 70, 110, 200, 30, 180, 250, 100, 40, 65, 45, 220};
     private static final DateTimeFormatter ISO_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
     private DataGenerator() {}
@@ -39,10 +43,11 @@ public final class DataGenerator {
         String ts = "2026-01-15T09:00:00";
         for (int i = 1; i <= count; i++) {
             String sku = String.format("SF-%06d", i);
-            String category = CATEGORIES[i % CATEGORIES.length];
-            String name = BASE_NAMES[i % BASE_NAMES.length] + " #" + i;
-            // Realistic VND prices from 25,000 to 15,000,000 VND (multiples of 5,000)
-            long price = (5L + random.nextInt(2995)) * 5_000L;
+            String category = CATEGORIES[(i - 1) % CATEGORIES.length];
+            String name = BASE_NAMES[(i - 1) % BASE_NAMES.length] + " · Mẫu " + i;
+            // Giá mô phỏng theo loại hàng, dao động quanh mức cơ sở (bước 5.000 VND).
+            int baseSteps = BASE_PRICE_STEPS[(i - 1) % BASE_PRICE_STEPS.length];
+            long price = (baseSteps + random.nextInt(baseSteps / 2 + 1)) * 5_000L;
             int stock;
             int roll = random.nextInt(100);
             if (roll < 2) {
@@ -115,6 +120,13 @@ public final class DataGenerator {
      * transactions.csv, and backend/data/sample/demo-small/.
      */
     public static void main(String[] args) throws IOException {
+        if (args.length == 2 && "--vietnamese".equals(args[0])) {
+            Path output = Path.of(args[1]);
+            generateVietnameseDataset(output, 10_000, 120);
+            generateVietnameseDataset(output.resolve("demo-small"), 24, 16);
+            System.out.println("Đã tạo dữ liệu mô phỏng tiếng Việt tại " + output);
+            return;
+        }
         if (args.length < 2) {
             System.err.println("Usage: DataGenerator <legacy-san-pham.csv> <sample-output-dir>");
             System.exit(1);
@@ -183,6 +195,40 @@ public final class DataGenerator {
 
         System.out.println("Generated " + products.size() + " sample products and "
                 + transactions.size() + " simulated transactions in " + outputDir);
+    }
+
+    /** Tạo cặp CSV nhất quán, seed cố định; chỉ gọi khi muốn tạo bộ mẫu mới. */
+    public static void generateVietnameseDataset(Path output, int count, int transactionCount) throws IOException {
+        Files.createDirectories(output);
+        List<Product> products = generateSyntheticProducts(count, 20260909L);
+        // Giữ các tình huống hết hàng, sắp hết hàng rõ ràng trong bộ demo nhỏ.
+        if (count >= 10) {
+            products.get(2).setStock(0);
+            products.get(5).setStock(6);
+            products.get(5).setReorderLevel(20);
+            products.get(9).setStock(4);
+            products.get(9).setReorderLevel(15);
+        }
+        List<Transaction> transactions = buildSimulatedTransactions(products, transactionCount, new Random(20260910L));
+        writeProductsCsv(output.resolve("products.csv"), products);
+        writeTransactionsCsv(output.resolve("transactions.csv"), transactions);
+    }
+
+    /** Tái tạo bộ mẫu mặc định sau khi clone; không ghi đè CSV đã có. */
+    public static void ensureDefaultSamples() throws IOException {
+        Path sample = Path.of("backend/data/sample");
+        ensureDataset(sample, 10_000, 120);
+        ensureDataset(sample.resolve("demo-small"), 24, 16);
+    }
+
+    private static void ensureDataset(Path output, int count, int transactionCount) throws IOException {
+        boolean products = Files.exists(output.resolve("products.csv"));
+        boolean transactions = Files.exists(output.resolve("transactions.csv"));
+        if (!products && !transactions) {
+            generateVietnameseDataset(output, count, transactionCount);
+        } else if (!products) {
+            throw new IOException("Thiếu products.csv trong bộ dữ liệu đã có: " + output);
+        }
     }
 
     private static List<Transaction> buildSimulatedTransactions(List<Product> products, int count, Random rng) {
