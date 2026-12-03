@@ -1,8 +1,19 @@
+import { AlgorithmGuide } from "@/components/common/AlgorithmGuide";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pencil, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Button,
   Input,
@@ -55,6 +66,20 @@ function ProductsPage() {
   const [lookupInput, setLookupInput] = useState(initialSku ?? "");
   const [lookupSku, setLookupSku] = useState(initialSku ?? "");
 
+  useEffect(() => {
+    if (initialSku) {
+      setLookupInput(initialSku);
+      setLookupSku(initialSku);
+      setActiveTab("catalog");
+    }
+  }, [initialSku]);
+
+  useEffect(() => {
+    if (initialTab === "price-range") {
+      setActiveTab("price-range");
+    }
+  }, [initialTab]);
+
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
   const [keyword, setKeyword] = useState("");
@@ -76,10 +101,11 @@ function ProductsPage() {
 
   const [formSku, setFormSku] = useState("");
   const [formName, setFormName] = useState("");
-  const [formCategory, setFormCategory] = useState("Electronics");
+  const [formCategory, setFormCategory] = useState("Điện tử");
   const [formPrice, setFormPrice] = useState("350000");
   const [formStock, setFormStock] = useState("25");
   const [formReorder, setFormReorder] = useState("10");
+  const [formError, setFormError] = useState("");
 
   const productsQuery = useQuery({
     queryKey: ["products", category, status, keyword, page],
@@ -99,40 +125,74 @@ function ProductsPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: () =>
-      inventoryApi.createProduct({
+    mutationFn: () => {
+      const price = Number(formPrice);
+      const stock = Number(formStock);
+      const reorder = Number(formReorder);
+      if (!formSku.trim() || !formName.trim() || !formCategory.trim()) {
+        throw new Error("Vui lòng nhập đầy đủ mã SKU, tên sản phẩm và danh mục.");
+      }
+      if (!Number.isInteger(price) || price < 0) {
+        throw new Error("Giá bán phải là số nguyên không âm (VND).");
+      }
+      if (!Number.isInteger(stock) || stock < 0 || !Number.isInteger(reorder) || reorder < 0) {
+        throw new Error("Tồn kho và ngưỡng cảnh báo phải là số nguyên không âm.");
+      }
+      setFormError("");
+      return inventoryApi.createProduct({
         sku: formSku.trim(),
         name: formName.trim(),
         category: formCategory.trim(),
-        price: Number(formPrice),
-        stock: Number(formStock),
-        reorderLevel: Number(formReorder),
-      }),
+        price,
+        stock,
+        reorderLevel: reorder,
+      });
+    },
     onSuccess: (created) => {
       toast.success(`Đã thêm sản phẩm ${created.sku} vào Hash Table, AVL và Min Heap.`);
       setCreateOpen(false);
+      setFormError("");
       setFormSku("");
       setFormName("");
       void qc.invalidateQueries();
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Không thể thêm sản phẩm."),
+    onError: (err) => {
+      const msg = err instanceof Error ? err.message : "Không thể thêm sản phẩm.";
+      setFormError(msg);
+      toast.error(msg);
+    },
   });
 
   const updateMutation = useMutation({
-    mutationFn: () =>
-      inventoryApi.updateProduct({
+    mutationFn: () => {
+      const price = Number(formPrice);
+      const reorder = Number(formReorder);
+      if (!formName.trim() || !formCategory.trim()) {
+        throw new Error("Tên sản phẩm và danh mục không được để trống.");
+      }
+      if (!Number.isInteger(price) || price < 0 || !Number.isInteger(reorder) || reorder < 0) {
+        throw new Error("Giá bán và ngưỡng cảnh báo phải là số nguyên không âm.");
+      }
+      setFormError("");
+      return inventoryApi.updateProduct({
         sku: editTarget!.sku,
         name: formName.trim(),
         category: formCategory.trim(),
-        price: Number(formPrice),
-        reorderLevel: Number(formReorder),
-      }),
+        price,
+        reorderLevel: reorder,
+      });
+    },
     onSuccess: (updated) => {
       toast.success(`Đã cập nhật ${updated.sku} (đồng bộ chỉ mục giá AVL).`);
       setEditTarget(null);
+      setFormError("");
       void qc.invalidateQueries();
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Không thể cập nhật."),
+    onError: (err) => {
+      const msg = err instanceof Error ? err.message : "Không thể cập nhật.";
+      setFormError(msg);
+      toast.error(msg);
+    },
   });
 
   const deleteMutation = useMutation({
@@ -146,6 +206,7 @@ function ProductsPage() {
   });
 
   const openEdit = (p: Product) => {
+    setFormError("");
     setEditTarget(p);
     setFormName(p.name);
     setFormCategory(p.category);
@@ -172,16 +233,17 @@ function ProductsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Sản phẩm & Tìm kiếm khoảng giá"
+        title="Danh mục sản phẩm"
         actions={
           <Button
             onClick={() => {
               setFormSku("");
               setFormName("");
-              setFormCategory("Electronics");
+              setFormCategory("Điện tử");
               setFormPrice("350000");
               setFormStock("20");
               setFormReorder("10");
+              setFormError("");
               setCreateOpen(true);
             }}
             className="gap-1.5"
@@ -191,6 +253,8 @@ function ProductsPage() {
           </Button>
         }
       />
+
+      <AlgorithmGuide title="Luồng xử lý sản phẩm và tìm kiếm" steps={["Tra SKU chính xác qua bảng băm tự cài đặt; tìm tên và lọc danh mục bằng cách duyệt danh sách.", "Tìm khoảng giá bằng cây AVL, cắt các nhánh ngoài khoảng và trả kết quả tăng dần.", "Khi lưu sản phẩm, đồng bộ bảng băm, AVL, Min Heap rồi lưu CSV."]} complexity="Tra SKU O(1) trung bình · Khoảng giá O(log n + k) · Lọc danh sách O(n), chưa kể sắp xếp và lưu CSV." />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
@@ -219,7 +283,7 @@ function ProductsPage() {
                 <Input
                   value={lookupInput}
                   onChange={(e) => setLookupInput(e.target.value)}
-                  placeholder="Nhập mã SKU (vd: PRD-CMCX-R837344)…"
+                  placeholder="Nhập mã SKU (vd: SF-000001)…"
                   className="pl-9 font-mono"
                 />
               </div>
@@ -323,7 +387,7 @@ function ProductsPage() {
                 </SelectContent>
               </Select>
 
-              <span className="ml-auto text-xs text-muted-foreground tnum">
+              <span className="ml-auto text-sm text-muted-foreground tnum">
                 {formatNumber(productsQuery.data?.total ?? 0)} sản phẩm
               </span>
             </div>
@@ -360,14 +424,14 @@ function ProductsPage() {
                         <TableRow key={p.sku}>
                           <TableCell className="font-mono text-xs font-medium">{p.sku}</TableCell>
                           <TableCell className="max-w-[240px] truncate text-sm">{p.name}</TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{p.category}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{p.category}</TableCell>
                           <TableCell className="text-right font-medium tnum">
                             {formatVnd(p.price)}
                           </TableCell>
                           <TableCell className="text-right font-semibold tnum">
                             {formatNumber(p.stock)}
                           </TableCell>
-                          <TableCell className="text-right text-xs text-muted-foreground tnum">
+                          <TableCell className="text-right text-sm text-muted-foreground tnum">
                             {formatNumber(p.reorderLevel)}
                           </TableCell>
                           <TableCell>
@@ -423,7 +487,7 @@ function ProductsPage() {
                 <h2 className="text-base font-semibold">
                   Tìm kiếm sản phẩm theo khoảng giá (Cây AVL)
                 </h2>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Duyệt nhánh hợp lệ bằng khóa kết hợp (price, SKU), trả về danh sách tăng dần theo giá.
                 </p>
               </div>
@@ -464,20 +528,20 @@ function ProductsPage() {
             {rangeQuery.data ? (
               <div className="mt-4 grid gap-3 sm:grid-cols-4">
                 <div className="rounded-md border border-border bg-muted/30 p-3">
-                  <p className="text-xs text-muted-foreground">Sản phẩm khớp</p>
+                  <p className="text-sm text-muted-foreground">Sản phẩm khớp</p>
                   <p className="mt-1 text-lg font-bold tnum">
                     {formatNumber(rangeQuery.data.totalMatches)}
                   </p>
                 </div>
                 <div className="rounded-md border border-border bg-muted/30 p-3">
-                  <p className="text-xs text-muted-foreground">Số nút AVL đã duyệt</p>
+                  <p className="text-sm text-muted-foreground">Số nút AVL đã duyệt</p>
                   <p className="mt-1 text-lg font-bold tnum">
                     {formatNumber(rangeQuery.data.visitedNodes)} /{" "}
                     {formatNumber(rangeQuery.data.totalNodes)}
                   </p>
                 </div>
                 <div className="rounded-md border border-border bg-muted/30 p-3">
-                  <p className="text-xs text-muted-foreground">Tỉ lệ cắt tỉa nhánh</p>
+                  <p className="text-sm text-muted-foreground">Tỉ lệ cắt tỉa nhánh</p>
                   <p className="mt-1 text-lg font-bold text-primary tnum">
                     {rangeQuery.data.totalNodes > 0
                       ? `${(
@@ -488,7 +552,7 @@ function ProductsPage() {
                   </p>
                 </div>
                 <div className="rounded-md border border-border bg-muted/30 p-3">
-                  <p className="text-xs text-muted-foreground">Thời gian truy vấn</p>
+                  <p className="text-sm text-muted-foreground">Thời gian truy vấn</p>
                   <p className="mt-1 text-lg font-bold tnum">
                     {formatMs(rangeQuery.data.elapsedMs)}
                   </p>
@@ -525,7 +589,7 @@ function ProductsPage() {
                       <TableRow key={p.sku}>
                         <TableCell className="font-mono text-xs font-medium">{p.sku}</TableCell>
                         <TableCell className="text-sm">{p.name}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{p.category}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{p.category}</TableCell>
                         <TableCell className="text-right font-semibold text-primary tnum">
                           {formatVnd(p.price)}
                         </TableCell>
@@ -615,6 +679,7 @@ function ProductsPage() {
               </div>
             </div>
           </div>
+          {formError ? <p className="text-xs font-medium text-destructive">{formError}</p> : null}
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateOpen(false)}>
               Hủy
@@ -676,6 +741,7 @@ function ProductsPage() {
               />
             </div>
           </div>
+          {formError ? <p className="text-xs font-medium text-destructive">{formError}</p> : null}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditTarget(null)}>
               Hủy
@@ -687,31 +753,29 @@ function ProductsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirm Dialog */}
-      <Dialog open={deleteTarget !== null} onOpenChange={(o) => !o && setDeleteTarget(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Xác nhận xóa sản phẩm</DialogTitle>
-            <DialogDescription>
+      {/* Delete Confirm AlertDialog */}
+      <AlertDialog open={deleteTarget !== null} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Xác nhận xóa sản phẩm</AlertDialogTitle>
+            <AlertDialogDescription>
               Xóa <span className="font-mono font-semibold">{deleteTarget?.sku}</span> —{" "}
               {deleteTarget?.name} khỏi Hash Table, cây AVL và Min Heap? Lịch sử giao dịch cũ vẫn
               được lưu để đối chiếu.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              Hủy
-            </Button>
-            <Button
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Hủy</AlertDialogCancel>
+            <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
               onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.sku)}
               disabled={deleteMutation.isPending}
             >
               {deleteMutation.isPending ? "Đang xóa…" : "Xóa sản phẩm"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
