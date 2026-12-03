@@ -4,25 +4,19 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import stockflow.shared.Product;
+import stockflow.shared.product;
 
-/**
- * Custom Self-Balancing AVL Tree indexed by composite key (price, sku).
- * Supports O(log n) insert/delete/update and O(log n + k) pruned price range queries.
- * Built without TreeMap or TreeSet.
- *
- * Member: M2 - Huynh Thanh Huy (25110210)
- */
-public class PriceAVLTree {
+// AVL theo khóa (giá, SKU): chèn, xóa và 4 trường hợp cân bằng.
+public class avl {
     public static final class Node {
-        Product product;
+        product product;
         long keyPrice;
         String keySku;
         Node left;
         Node right;
         int height;
 
-        Node(Product product) {
+        Node(product product) {
             this.product = product;
             this.keyPrice = product.getPrice();
             this.keySku = product.getSku();
@@ -30,54 +24,20 @@ public class PriceAVLTree {
         }
     }
 
-    public static final class RangeSearchResult {
-        public final List<Product> products;
-        public final int visitedNodes;
-        public final int totalNodes;
-        public final double elapsedMs;
+    Node root;
+    int size;
+    int llRotations;
+    int rrRotations;
+    int lrRotations;
+    int rlRotations;
 
-        public RangeSearchResult(List<Product> products, int visitedNodes, int totalNodes, double elapsedMs) {
-            this.products = products;
-            this.visitedNodes = visitedNodes;
-            this.totalNodes = totalNodes;
-            this.elapsedMs = elapsedMs;
-        }
-    }
-
-    private Node root;
-    private int size;
-    private int llRotations;
-    private int rrRotations;
-    private int lrRotations;
-    private int rlRotations;
-
-    public int size() {
-        return size;
-    }
-
-    public boolean isEmpty() {
-        return size == 0;
-    }
-
-    public int getHeight() {
-        return height(root);
-    }
-
-    public int getLlRotations() {
-        return llRotations;
-    }
-
-    public int getRrRotations() {
-        return rrRotations;
-    }
-
-    public int getLrRotations() {
-        return lrRotations;
-    }
-
-    public int getRlRotations() {
-        return rlRotations;
-    }
+    public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
+    public int getHeight() { return height(root); }
+    public int getLlRotations() { return llRotations; }
+    public int getRrRotations() { return rrRotations; }
+    public int getLrRotations() { return lrRotations; }
+    public int getRlRotations() { return rlRotations; }
 
     public void clear() {
         root = null;
@@ -88,7 +48,7 @@ public class PriceAVLTree {
         rlRotations = 0;
     }
 
-    private static int compareKeys(long priceA, String skuA, long priceB, String skuB) {
+    static int compareKeys(long priceA, String skuA, long priceB, String skuB) {
         int priceCmp = Long.compare(priceA, priceB);
         if (priceCmp != 0) {
             return priceCmp;
@@ -96,49 +56,35 @@ public class PriceAVLTree {
         return skuA.compareTo(skuB);
     }
 
-    private static int height(Node node) {
-        return node == null ? 0 : node.height;
-    }
+    static int height(Node node) { return node == null ? 0 : node.height; }
 
-    private static void updateHeight(Node node) {
+    static void updateHeight(Node node) {
         node.height = 1 + Math.max(height(node.left), height(node.right));
     }
 
-    private static int balanceFactor(Node node) {
-        return node == null ? 0 : height(node.left) - height(node.right);
-    }
+    static int balanceFactor(Node node) { return node == null ? 0 : height(node.left) - height(node.right); }
 
-    /**
-     * Right rotation (fixes Left-Left imbalance).
-     */
-    private Node rotateRight(Node y) {
+    Node rotateRight(Node y) {
         Node x = y.left;
         Node t2 = x.right;
-
         x.right = y;
         y.left = t2;
-
         updateHeight(y);
         updateHeight(x);
         return x;
     }
 
-    /**
-     * Left rotation (fixes Right-Right imbalance).
-     */
-    private Node rotateLeft(Node x) {
+    Node rotateLeft(Node x) {
         Node y = x.right;
         Node t2 = y.left;
-
         y.left = x;
         x.right = t2;
-
         updateHeight(x);
         updateHeight(y);
         return y;
     }
 
-    private Node rebalance(Node node) {
+    Node rebalance(Node node) {
         updateHeight(node);
         int balance = balanceFactor(node);
 
@@ -171,14 +117,14 @@ public class PriceAVLTree {
         return node;
     }
 
-    public void insert(Product product) {
+    public void insert(product product) {
         if (product == null) {
             throw new IllegalArgumentException("Sản phẩm không được null.");
         }
         root = insertNode(root, product);
     }
 
-    private Node insertNode(Node node, Product product) {
+    Node insertNode(Node node, product product) {
         if (node == null) {
             size++;
             return new Node(product);
@@ -202,7 +148,7 @@ public class PriceAVLTree {
         return size < before;
     }
 
-    private Node deleteNode(Node node, long price, String sku) {
+    Node deleteNode(Node node, long price, String sku) {
         if (node == null) {
             return null;
         }
@@ -225,7 +171,7 @@ public class PriceAVLTree {
         return rebalance(node);
     }
 
-    private Node minNode(Node node) {
+    Node minNode(Node node) {
         Node curr = node;
         while (curr.left != null) {
             curr = curr.left;
@@ -233,26 +179,33 @@ public class PriceAVLTree {
         return curr;
     }
 
-    /**
-     * Updates a product's price index safely: removes the old (oldPrice, sku) node
-     * before inserting the product under its new price.
-     */
-    public void updatePrice(Product product, long oldPrice, long newPrice) {
+    public void updatePrice(product product, long oldPrice, long newPrice) {
         delete(oldPrice, product.getSku());
         product.setPrice(newPrice);
         insert(product);
     }
 
-    /**
-     * Range query [minPrice, maxPrice] in ascending (price, sku) order.
-     * Prunes subtrees outside the range in O(log n + k).
-     */
+
+    public static final class RangeSearchResult {
+        public final List<product> products;
+        public final int visitedNodes;
+        public final int totalNodes;
+        public final double elapsedMs;
+
+        public RangeSearchResult(List<product> products, int visitedNodes, int totalNodes, double elapsedMs) {
+            this.products = products;
+            this.visitedNodes = visitedNodes;
+            this.totalNodes = totalNodes;
+            this.elapsedMs = elapsedMs;
+        }
+    }
+
     public RangeSearchResult rangeSearch(long minPrice, long maxPrice) {
         if (minPrice > maxPrice) {
             throw new IllegalArgumentException("Giá tối thiểu không được lớn hơn giá tối đa.");
         }
         long startNs = System.nanoTime();
-        List<Product> results = new ArrayList<>();
+        List<product> results = new ArrayList<>();
         int[] visited = new int[] {0};
         rangeSearchRecursive(root, minPrice, maxPrice, results, visited);
         double elapsedMs = (System.nanoTime() - startNs) / 1_000_000.0;
@@ -264,7 +217,7 @@ public class PriceAVLTree {
     }
 
     private void rangeSearchRecursive(
-            Node node, long minPrice, long maxPrice, List<Product> out, int[] visited) {
+            Node node, long minPrice, long maxPrice, List<product> out, int[] visited) {
         if (node == null) {
             return;
         }
@@ -282,13 +235,13 @@ public class PriceAVLTree {
         }
     }
 
-    public List<Product> inOrder() {
-        List<Product> list = new ArrayList<>(size);
+    public List<product> inOrder() {
+        List<product> list = new ArrayList<>(size);
         inOrderRecursive(root, list);
         return list;
     }
 
-    private void inOrderRecursive(Node node, List<Product> out) {
+    private void inOrderRecursive(Node node, List<product> out) {
         if (node == null) {
             return;
         }
@@ -297,12 +250,7 @@ public class PriceAVLTree {
         inOrderRecursive(node.right, out);
     }
 
-    /**
-     * Verifies both AVL height/balance-factor invariant and strict BST ordering.
-     */
-    public boolean isValidAvl() {
-        return checkAvl(root, null, null);
-    }
+    public boolean isValidAvl() { return checkAvl(root, null, null); }
 
     private boolean checkAvl(Node node, Node minBound, Node maxBound) {
         if (node == null) {
@@ -324,14 +272,10 @@ public class PriceAVLTree {
         return checkAvl(node.left, minBound, node) && checkAvl(node.right, node, maxBound);
     }
 
-    /**
-     * Builds a bounded top-levels snapshot for interactive AVL Tree visualization.
-     */
     public Map<String, Object> getSnapshot(int maxDepth, Long minPrice, Long maxPrice) {
         int safeDepth = Math.max(1, Math.min(maxDepth, 5));
         List<Map<String, Object>> nodes = new ArrayList<>();
         collectSnapshot(root, null, "root", 0, 0, safeDepth, minPrice, maxPrice, nodes);
-
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("size", size);
         snapshot.put("height", getHeight());
@@ -362,7 +306,6 @@ public class PriceAVLTree {
         String id = depth + "-" + positionInLevel;
         boolean inRange = minPrice != null && maxPrice != null
                 && node.keyPrice >= minPrice && node.keyPrice <= maxPrice;
-
         Map<String, Object> entry = new LinkedHashMap<>();
         entry.put("id", id);
         entry.put("parentId", parentId);
@@ -376,7 +319,6 @@ public class PriceAVLTree {
         entry.put("balanceFactor", balanceFactor(node));
         entry.put("inRange", inRange);
         out.add(entry);
-
         collectSnapshot(node.left, id, "left", depth + 1, positionInLevel * 2, maxDepth, minPrice, maxPrice, out);
         collectSnapshot(node.right, id, "right", depth + 1, positionInLevel * 2 + 1, maxDepth, minPrice, maxPrice, out);
     }
