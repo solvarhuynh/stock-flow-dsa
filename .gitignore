@@ -22,8 +22,8 @@ frontend/dist/
 frontend/.tanstack/
 
 # Local runtime working data
-/backend/data/*
-!/backend/data/README.md
+/data/*
+!/data/README.md
 
 # Logs & archives
 *.log

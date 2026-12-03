@@ -1,7 +1,7 @@
 {
   "files.exclude": {
     "backend/build": true,
-    "backend/data/local": true,
+    "data/local": true,
     "**/node_modules": true,
     "frontend/dist": true
   },
@@ -15,5 +15,6 @@
     "backend/app",
     "backend/tests"
   ],
-  "java.project.outputPath": "backend/build/classes"
+  "java.project.outputPath": "backend/build/classes",
+  "java.configuration.updateBuildConfiguration": "interactive"
 }

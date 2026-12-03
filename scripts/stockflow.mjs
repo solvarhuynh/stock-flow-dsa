@@ -83,7 +83,7 @@ function buildBackend() {
 }
 
 function ensureBuilt() {
-  const serverClass = join(classesDir, "stockflow", "app", "StockFlowServer.class");
+  const serverClass = join(classesDir, "stockflow", "app", "server.class");
   if (!existsSync(serverClass)) {
     buildBackend();
   }
@@ -110,7 +110,7 @@ function setup() {
 
 function startBackend(portArg) {
   ensureBuilt();
-  const args = ["-Dfile.encoding=UTF-8", "-cp", classesDir, "stockflow.app.StockFlowServer"];
+  const args = ["-Dfile.encoding=UTF-8", "-cp", classesDir, "stockflow.app.server"];
   if (portArg) args.push(portArg);
   const child = spawn("java", args, { cwd: root, stdio: "inherit" });
   child.on("exit", (code) => process.exit(code ?? 0));
@@ -122,16 +122,16 @@ function runTests() {
     "-Dfile.encoding=UTF-8",
     "-cp",
     classesDir,
-    "stockflow.tests.TestRunner",
+    "stockflow.tests.test_all",
   ]);
   process.exit(status);
 }
 
 function runBenchmark(target) {
   buildBackend();
-  const mainClass = target === "m1"
-    ? "stockflow.members.m1.HashBenchmark"
-    : "stockflow.benchmark.BenchmarkCli";
+  const mainClass = ["m1", "m2"].includes(target)
+    ? "stockflow.members.m2.hash_bench"
+    : "stockflow.benchmark.bench";
   const status = runSync("java", [
     "-Dfile.encoding=UTF-8",
     "-cp",
@@ -147,7 +147,7 @@ function runDemo(demoArgs) {
     "-Dfile.encoding=UTF-8",
     "-cp",
     classesDir,
-    "stockflow.app.DemoCli",
+    "stockflow.app.demo_cli",
     ...demoArgs,
   ]);
   process.exit(status);
@@ -183,7 +183,7 @@ async function runDev() {
   console.log(`Starting StockFlow Java 17 API on http://127.0.0.1:${port} ...`);
   const backend = spawn(
     "java",
-    ["-Dfile.encoding=UTF-8", "-cp", classesDir, "stockflow.app.StockFlowServer", port],
+    ["-Dfile.encoding=UTF-8", "-cp", classesDir, "stockflow.app.server", port],
     { cwd: root, stdio: "inherit" },
   );
 
@@ -246,7 +246,7 @@ switch (command) {
   case "data":
     buildBackend();
     process.exit(runSync("java", ["-Dfile.encoding=UTF-8", "-cp", classesDir,
-      "stockflow.shared.DataGenerator", "--vietnamese", rest[0] || "backend/data/sample"]));
+      "stockflow.shared.data", "--vietnamese", rest[0] || "data/sample"]));
     break;
   case "benchmark":
     runBenchmark(rest[0]);

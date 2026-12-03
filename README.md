@@ -1,12 +1,17 @@
 <div align="center">
-  <img src="docs/assets/banner.svg" alt="StockFlow — Quản lý kho hàng" width="850">
+  <img src="docs/assets/banner.svg" alt="StockFlow — Quản lý kho hàng" width="70%">
   <h1>Hệ thống quản lý kho hàng</h1>
-  <p>Đề tài 09 · Cấu trúc dữ liệu và giải thuật · HCMUTE</p>
-  <p><strong>GVHD: Lê Quang Thái</strong></p>
-  <p>Java 17 · React 19 · TypeScript · CSV UTF-8</p>
+  <p><strong>Cấu trúc dữ liệu và giải thuật · HCMUTE  |  GVHD: Lê Quang Thái</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat&logo=openjdk&logoColor=white" alt="Java 17" height="20">
+    <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=white" alt="React 19" height="20">
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript 5" height="20">
+    <img src="https://img.shields.io/badge/Node.js-22-339933?style=flat&logo=nodedotjs&logoColor=white" alt="Node.js 22" height="20">
+    <img src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" height="20">
+  </p>
 </div>
 
-StockFlow là ứng dụng quản lý kho chạy cục bộ, dùng **bảng băm, cây AVL, Min Heap và ngăn xếp tự cài đặt**. Giao diện tiếng Việt kết nối trực tiếp với backend Java, hỗ trợ cả thao tác kho và trình bày thuật toán khi bảo vệ đồ án.
+StockFlow là ứng dụng quản lý kho hàng, dùng **bảng băm, cây AVL, Min Heap và ngăn xếp tự cài đặt**.
 
 ![Giao diện tổng quan StockFlow với dữ liệu mô phỏng tiếng Việt](docs/assets/interface.png)
 
@@ -23,7 +28,7 @@ npm run dev
 
 Mở **http://localhost:5173**. Backend chạy tại `127.0.0.1:8080`; kiểm tra bằng `http://127.0.0.1:8080/api/health`. Nhấn `Ctrl+C` trong terminal để dừng.
 
-Lần chạy đầu, Java tự tạo bộ mẫu mô phỏng tiếng Việt nếu chưa có CSV, rồi sao chép sang dữ liệu làm việc. **Trong `backend/data/`, Git chỉ theo dõi README**; không cần tải tập dữ liệu bên ngoài. Dữ liệu làm việc được giữ sau khi khởi động lại. Xem [hướng dẫn dữ liệu](backend/data/README.md) trước khi tạo lại mẫu hoặc đặt lại kho.
+Lần chạy đầu, Java tự tạo bộ mẫu mô phỏng tiếng Việt nếu chưa có CSV, rồi sao chép sang dữ liệu làm việc. **Trong `data/`, Git chỉ theo dõi README**; không cần tải tập dữ liệu bên ngoài. Dữ liệu làm việc được giữ sau khi khởi động lại. Xem [hướng dẫn dữ liệu](data/README.md) trước khi tạo lại mẫu hoặc đặt lại kho.
 
 ## Thao tác và trình bày đồ án
 
@@ -41,29 +46,40 @@ Bật **Chế độ bảo vệ → Bắt đầu trình diễn** để đi qua k�
 
 | MSSV | Họ và tên | Phạm vi phụ trách |
 | --- | --- | --- |
-| 24133903 | Huỳnh Trung Nghĩa | [M1: Sản phẩm, bảng băm, tính nhất quán và hiệu năng](backend/members/m1-trung-nghia/) |
-| 25110210 | Huỳnh Thanh Huy | [M2: Cây AVL và tìm kiếm khoảng giá](backend/members/m2-thanh-huy/) |
+| 24133903 | Huỳnh Trung Nghĩa | [M1: Sản phẩm, bảng băm, tra SKU và giao diện](backend/members/m1-trung-nghia/) |
+| 25110210 | Huỳnh Thanh Huy | [M2: AVL, khoảng giá, kiểm tra chỉ mục và đo tìm kiếm](backend/members/m2-thanh-huy/) |
 | 25110211 | Lê Quang Huy | [M3: Giao dịch, Stack và doanh thu](backend/members/m3-quang-huy/) |
-| 25110244 | Phùng Anh Khôi | [M4: Min Heap, cảnh báo và tích hợp](backend/members/m4-anh-khoi/) |
+| 25110244 | Phùng Anh Khôi | [M4: Min Heap, cảnh báo, HTTP và tổng quan](backend/members/m4-anh-khoi/) |
 
-Đây là phân công mô-đun; các thay đổi có hỗ trợ AI được khai báo trong [tài liệu tham khảo](docs/REFERENCES.md).
+Đây là trách nhiệm học, bảo trì và bảo vệ được phân lại, không phải xác nhận tác giả lịch sử. Tích hợp được chia theo nghiệp vụ trong [kế hoạch](docs/PLAN.md#5-phân-công-4-thành-viên); các thay đổi có hỗ trợ AI được khai báo trong [tài liệu tham khảo](docs/REFERENCES.md).
 
 ## Cấu trúc dự án
 
 ```text
-backend/
-  app/          Máy chủ HTTP và chương trình demo
-  shared/       Mô hình, đọc/ghi CSV, JSON và sinh dữ liệu
-  members/      Mã nguồn theo bốn thành viên M1–M4
-  benchmark/    Đo hiệu năng thuật toán
-  tests/        Kiểm thử tích hợp và bộ chạy kiểm thử
-  data/         Hướng dẫn; CSV sinh cục bộ, không đưa lên Git
-frontend/       React, TypeScript, Tailwind CSS và biểu đồ
-scripts/        Lệnh build, chạy và kiểm tra kết nối
-docs/          Yêu cầu, kế hoạch thiết kế và tài liệu tham khảo
+stockflow-dsa/
+├── README.md                    Hướng dẫn dự án
+├── package.json                 Lệnh chạy và kiểm tra
+├── backend/
+│   ├── app/                     Máy chủ, điều phối và demo
+│   ├── shared/                  Mô hình, CSV, JSON và sinh dữ liệu
+│   ├── members/
+│   │   ├── m1-trung-nghia/      Sản phẩm và Hash Table
+│   │   ├── m2-thanh-huy/        AVL và tìm kiếm
+│   │   ├── m3-quang-huy/        Giao dịch, Stack và doanh thu
+│   │   └── m4-anh-khoi/         Min Heap và cảnh báo
+│   ├── benchmark/               Đo hiệu năng
+│   └── tests/                   Kiểm thử
+├── data/                        README; CSV sinh cục bộ
+│   ├── sample/                  Dữ liệu mẫu
+│   └── local/                   Dữ liệu làm việc
+├── frontend/                    React, TypeScript và giao diện
+├── scripts/                     Build, chạy và kiểm tra kết nối
+└── docs/                        Yêu cầu, kế hoạch và tài liệu tham khảo
 ```
 
 Mỗi thư mục thành viên có README riêng giải thích thuật toán, độ phức tạp và cách chạy. Mã Java giữ package `stockflow.*`, biên dịch ra `backend/build/classes`.
+
+Tên file Java viết thường, ngắn theo chức năng: `demo.java`, `test.java`, `hash.java`, `avl.java`, `stack.java`, `heap.java`. Ưu tiên ít file theo chức năng; file thuật toán có thể khoảng 200–350 dòng. Mỗi module có 5–6 file Java, gồm cả demo/test. Khi học để báo cáo, đọc `demo.java` → file thuật toán của thành viên → `test.java`; README từng thành viên chỉ rõ các file hỗ trợ truy vấn, trực quan hóa và đo hiệu năng. Bốn file cùng tên `demo.java` thuộc bốn package khác nhau nên chạy riêng qua `npm run demo -- m1` đến `m4`.
 
 ## Các lệnh thường dùng
 
@@ -74,9 +90,11 @@ npm --prefix frontend run typecheck
 npm --prefix frontend run lint
 npm run frontend:build
 npm run backend:benchmark   # Bốn phép toán Hash, AVL và Heap
-npm run benchmark:m1        # So sánh Linear / Binary / Hash
+npm run benchmark:m2        # M2: so sánh Linear / Binary / Hash
 npm run demo -- m1          # Đổi m1 thành m2, m3 hoặc m4
 ```
+
+Demo terminal trình bày từng bước bằng tiếng Việt, có số liệu và cấu trúc dữ liệu từ Java. Thêm `--json` nếu cần dữ liệu thô, ví dụ `npm run demo -- m3 --json`. Xem [kịch bản trình bày M3](backend/members/m3-quang-huy/README.md#trình-bày-trong-2-phút) để tập giải thích nhập, xuất, Stack và Undo.
 
 Chạy riêng từng phần bằng `npm run backend:start` và `npm run frontend:dev`. Maven là tùy chọn; backend không cần thư viện JAR ngoài.
 
@@ -93,7 +111,7 @@ $sourceDirs = @(
 )
 $javaFiles = Get-ChildItem $sourceDirs -Recurse -Filter *.java
 javac --release 17 -encoding UTF-8 -d backend/build/classes $javaFiles.FullName
-java '-Dfile.encoding=UTF-8' -cp backend/build/classes stockflow.app.StockFlowServer 8080
+java '-Dfile.encoding=UTF-8' -cp backend/build/classes stockflow.app.server 8080
 ```
 
 Backend tự tạo mẫu mặc định còn thiếu, giống khi chạy qua npm. Các lệnh này chỉ khởi động API; giao diện React vẫn cần Node.js.
@@ -110,11 +128,3 @@ Backend tự tạo mẫu mặc định còn thiếu, giống khi chạy qua npm.
 - **Giao diện vẫn hiện dữ liệu cũ:** dữ liệu làm việc được giữ khi restart. Sao lưu trước khi dùng chức năng đặt lại dữ liệu ở trang Hệ thống.
 
 </details>
-
-## Tài liệu đồ án
-
-- [Yêu cầu chính thức: F01–F08 và quy định nộp bài](docs/REQUIREMENTS.md)
-- [Thiết kế hệ thống và phân công](docs/PLAN.md)
-- [Nguồn tham khảo, giấy phép và khai báo hỗ trợ AI](docs/REFERENCES.md)
-- [Dữ liệu tiếng Việt, cách tái tạo và schema CSV](backend/data/README.md)
-- [Hướng dẫn trình bày phần M1](backend/members/m1-trung-nghia/PRESENTATION.md)

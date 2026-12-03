@@ -29,18 +29,20 @@ npm run data:generate
 Lệnh này ghi lại `sample/` và `sample/demo-small/`, **không thay đổi `local/`**. Có thể ghi ra thư mục khác để so sánh:
 
 ```powershell
-npm run data:generate -- backend/build/vietnamese-sample
+npm run data:generate -- data/generated-sample
 ```
 
 Để dùng bộ nhỏ khi chạy demo, đặt biến môi trường trước khi chạy:
 
 ```powershell
-$env:STOCKFLOW_SAMPLE_PATH = 'backend/data/sample/demo-small'
-$env:STOCKFLOW_WORK_PATH = 'backend/data/local-demo'
+$env:STOCKFLOW_SAMPLE_PATH = 'data/sample/demo-small'
+$env:STOCKFLOW_WORK_PATH = 'data/local-demo'
 npm run backend:start
 ```
 
 Tạo mẫu trước bằng `npm run data:generate` nếu chưa có CSV. Đổi `STOCKFLOW_SAMPLE_PATH` không thay thế dữ liệu làm việc đã tồn tại. Dùng thư mục làm việc mới hoặc sao lưu rồi đặt lại ở trang **Hệ thống**. Chức năng đặt lại thay dữ liệu làm việc bằng bộ mẫu đã chọn.
+
+Các đường dẫn tương đối tính từ thư mục gốc repository. Chạy các lệnh npm tại đó; nếu chạy Java từ thư mục khác, đặt hai biến trên bằng đường dẫn tuyệt đối.
 
 ## Định dạng CSV
 
@@ -56,6 +58,6 @@ CSV UTF-8 theo RFC 4180, đọc được tiếng Việt có dấu, dấu phẩy 
 
 ## Bộ dữ liệu tiếng Anh trước đây
 
-Bộ cũ chuyển từ repository tham khảo, bắt nguồn từ [Global E-Commerce Dataset của Akram Belhadi](https://www.kaggle.com/datasets/akrambelha/global-e-commerce-dataset-1m-records-20242026), được ghi nhận với giấy phép Apache 2.0. Trích dẫn được giữ trong [REFERENCES.md](../../docs/REFERENCES.md). Bộ tiếng Việt hiện tại được sinh độc lập, không phải bản dịch hay dữ liệu thực trích từ Kaggle.
+Bộ cũ chuyển từ repository tham khảo, bắt nguồn từ [Global E-Commerce Dataset của Akram Belhadi](https://www.kaggle.com/datasets/akrambelha/global-e-commerce-dataset-1m-records-20242026), được ghi nhận với giấy phép Apache 2.0. Trích dẫn được giữ trong [REFERENCES.md](../docs/REFERENCES.md). Bộ tiếng Việt hiện tại được sinh độc lập, không phải bản dịch hay dữ liệu thực trích từ Kaggle.
 
 CSV đã từng được theo dõi trong lịch sử Git cũ. Quy tắc hiện tại gỡ chúng khỏi nhánh `main`, không viết lại lịch sử commit trước đó.
