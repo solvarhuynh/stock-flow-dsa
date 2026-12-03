@@ -4,7 +4,7 @@
 
 @theme inline {
   --font-sans:
-    "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", Consolas, Menlo, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -39,28 +39,28 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.5rem;
-  --background: #f4f6f8;
-  --foreground: #182230;
+  --radius: 0.875rem;
+  --background: #f3f6f7;
+  --foreground: #183343;
   --card: #ffffff;
   --popover: #ffffff;
   --popover-foreground: #182230;
-  --primary: #0878b8;
+  --primary: #087f70;
   --primary-foreground: #ffffff;
-  --muted: #f6f7f9;
-  --muted-foreground: #667085;
-  --accent: #edf6fb;
-  --accent-foreground: #0878b8;
-  --destructive: #da1e28;
-  --success: #0878b8;
-  --warning: #da1e28;
-  --border: #dfe3e8;
-  --input: #c8d0d9;
-  --ring: #0878b8;
+  --muted: #f1f5f5;
+  --muted-foreground: #60717c;
+  --accent: #e8f5f0;
+  --accent-foreground: #066b5e;
+  --destructive: #c64046;
+  --success: #087f70;
+  --warning: #ad650c;
+  --border: #e0e8e9;
+  --input: #cbd8dc;
+  --ring: #087f70;
   --chart-5: #6f6f6f;
-  --sidebar-foreground: #344054;
-  --sidebar-border: #dfe3e8;
-  --sidebar-ring: #0878b8;
+  --sidebar-foreground: #c5d7de;
+  --sidebar-border: #294552;
+  --sidebar-ring: #66d5bc;
 }
 
 @layer base {
@@ -76,7 +76,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.65;
     letter-spacing: -0.004em;
     min-width: 320px;
     min-height: 100vh;
@@ -105,7 +105,7 @@
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.035), 0 5px 16px -12px rgb(16 50 74 / 0.2);
+  box-shadow: 0 2px 5px rgb(19 54 62 / 0.025);
 }
 
 @utility ui-popover {
@@ -136,4 +136,16 @@
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: white; font-size: 11pt; }
+  #main-content { max-width: none; padding: 0; }
+  .surface-card { box-shadow: none; break-inside: avoid; }
+  details, [data-sonner-toaster] { display: none !important; }
+  table { font-size: 10pt; }
+  th { color: #183343 !important; }
+  .overflow-x-auto { overflow: visible; }
+  tr { break-inside: avoid; }
 }
