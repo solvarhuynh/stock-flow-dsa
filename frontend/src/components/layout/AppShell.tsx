@@ -7,7 +7,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 
 import { CommandPalette, NAV_ITEMS } from "@/components/layout/CommandPalette";
 import { Button } from "@/components/ui/basic";
@@ -29,7 +29,7 @@ function UniversityLogo({ compact = false }: { compact?: boolean }) {
       <img
         src="/hcmute-logo.png"
         alt="Logo Đại học Công nghệ Kỹ thuật TP.HCM (HCMUTE)"
-        className="h-full w-full object-contain"
+        className="h-full w-full rounded-lg bg-white p-1 object-contain"
       />
     </div>
   );
@@ -43,9 +43,10 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const defense = useDefenseMode();
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-white text-sidebar-foreground">
+    <div className="flex h-full flex-col overflow-hidden bg-[#173b47] text-sidebar-foreground">
       <div className={cn("px-3 pt-3 pb-2", collapsed && "px-2")}>
         {collapsed ? (
           <div className="mx-auto grid h-12 w-12 place-items-center">
@@ -54,14 +55,14 @@ function SidebarContent({
         ) : (
           <div className="flex h-14 items-center gap-3 px-1">
             <UniversityLogo />
-            <div className="min-w-0 border-l border-slate-200 pl-3">
-              <p className="truncate text-[16px] font-semibold tracking-[-0.02em] text-slate-950">
+            <div className="min-w-0 border-l border-white/15 pl-3">
+              <p className="truncate text-[16px] font-semibold tracking-[-0.02em] text-white">
                 StockFlow
               </p>
               <p className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[9px] font-semibold tracking-[0.06em] uppercase">
-                <span className="text-primary">HCMUTE</span>
+                <span className="text-emerald-200">HCMUTE</span>
                 <span className="text-slate-300">•</span>
-                <span className="text-slate-400">DASA230179</span>
+                <span className="text-slate-300">DASA230179</span>
               </p>
             </div>
           </div>
@@ -69,35 +70,36 @@ function SidebarContent({
       </div>
 
       {!collapsed ? (
-        <p className="px-5 pt-4 pb-2 text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
-          Điều hướng
+        <p className="px-5 pt-4 pb-2 text-xs font-medium text-slate-300">
+          Quản lý kho
         </p>
       ) : (
         <div className="h-3" />
       )}
 
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Menu chính">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.map((item, index) => {
           const active = isActive(item.to);
           return (
+            <Fragment key={item.to}>
+              {index === 5 && !collapsed ? <p className="px-3 pt-6 pb-2 text-xs font-medium text-slate-300">Khám phá thuật toán</p> : null}
             <Link
-              key={item.to}
               to={item.to}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               title={collapsed ? item.label : undefined}
               className={cn(
-                "relative flex h-10 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/25",
+                "relative flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/25",
                 collapsed && "justify-center px-1.5",
                 active
-                  ? "bg-primary font-semibold text-white shadow-[0_3px_10px_-6px_rgb(2_83_132/0.6)] before:absolute before:inset-y-3 before:left-1 before:w-0.5 before:rounded-full before:bg-destructive"
-                  : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+                  ? "bg-[#c5f1dc] font-semibold text-[#173b47]"
+                  : "font-medium text-slate-300 hover:bg-white/10 hover:text-white",
               )}
             >
               <span
                 className={cn(
-                  "sidebar-nav-icon grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary/6 text-primary transition-colors",
-                  active && "bg-white/12 text-white",
+                  "sidebar-nav-icon grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-300 transition-colors",
+                  active && "text-[#173b47]",
                 )}
               >
                 <item.icon className="h-[17px] w-[17px]" strokeWidth={2} aria-hidden />
@@ -108,9 +110,21 @@ function SidebarContent({
                 <span className="sr-only">{item.label}</span>
               )}
             </Link>
+            </Fragment>
           );
         })}
       </nav>
+      {!collapsed ? (
+        <div className="m-3 rounded-xl border border-white/15 bg-white/5 p-4">
+          <Presentation className="mb-2 size-5 text-emerald-200" aria-hidden />
+          <p className="text-sm font-semibold text-white">Sẵn sàng bảo vệ đồ án</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">Đi theo kịch bản demo và giải thích từng cấu trúc dữ liệu.</p>
+          <button type="button" onClick={() => { defense.toggle(); onNavigate?.(); }} className="mt-3 min-h-10 w-full rounded-md bg-white px-3 text-sm font-semibold text-[#173b47] hover:bg-emerald-50">
+            {defense.enabled ? "Tắt chế độ bảo vệ" : "Mở chế độ bảo vệ"}
+          </button>
+          <p className="mt-4 text-xs text-slate-300">Đề tài 09 · GVHD: Lê Quang Thái</p>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -154,16 +168,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <aside
         className={cn(
-          "sticky top-0 z-40 hidden h-screen shrink-0 overflow-hidden border-r border-border bg-white transition-[width] duration-200 lg:block",
-          collapsed ? "w-16" : "w-60",
+          "print:hidden sticky top-0 z-40 hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-[#173b47] transition-[width] duration-200 lg:block",
+          collapsed ? "w-18" : "w-64",
         )}
       >
         <SidebarContent collapsed={collapsed} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 h-14 border-b border-border bg-white">
-          <div className="flex h-full items-center gap-2 px-4 lg:px-7">
+        <header className="print:hidden sticky top-0 z-30 min-h-16 border-b border-border bg-white/95 backdrop-blur">
+          <div className="flex min-h-16 items-center gap-3 px-4 lg:px-7">
             <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Mở menu">
@@ -199,6 +213,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <TooltipContent>{collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}</TooltipContent>
             </Tooltip>
 
+            <span className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">
+              Kho hàng <span className="px-2 text-slate-300">/</span>
+              <strong className="font-semibold text-foreground">{NAV_ITEMS.find((item) => item.to === pathname)?.label ?? "StockFlow"}</strong>
+            </span>
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
@@ -224,22 +242,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button
               variant={defense.enabled ? "default" : "outline"}
               size="sm"
-              className="hidden shrink-0 gap-1.5 xl:inline-flex"
+              className="shrink-0 gap-1.5"
               onClick={defense.toggle}
               aria-pressed={defense.enabled}
             >
               <Presentation className="h-4 w-4" aria-hidden />
-              Chế độ bảo vệ
+              <span className="hidden sm:inline">Chế độ bảo vệ</span>
             </Button>
           </div>
         </header>
 
         {defense.enabled ? (
-          <div className="animate-slide-in-top border-b border-primary/15 bg-primary/6 px-4 py-2.5 lg:px-6">
+          <div className="print:hidden animate-slide-in-top border-b border-primary/15 bg-primary/6 px-4 py-2.5 lg:px-6">
             <div className="flex w-full flex-wrap items-center gap-3">
               <p className="flex items-center gap-2 text-sm font-semibold text-primary">
                 <Presentation className="h-4 w-4" aria-hidden />
-                Chế độ bảo vệ đồ án — Topic 09 (StockFlow)
+                Trình bày đồ án
               </p>
               {defense.demoActive ? (
                 <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -288,6 +306,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Button>
               )}
             </div>
+            {defense.demoActive ? (
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Các bước trình bày">
+                {DEMO_STEPS.map((item, index) => (
+                  <span key={item.route + item.title} className={cn("rounded-md px-2 py-1 text-xs", index === defense.stepIndex ? "bg-primary font-semibold text-white" : "text-muted-foreground")}>
+                    {index + 1}. {item.title.split(" (")[0]}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -300,7 +327,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white px-2 pt-1 pb-[calc(.35rem+env(safe-area-inset-bottom))] md:hidden"
+        className="print:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white px-2 pt-1 pb-[calc(.35rem+env(safe-area-inset-bottom))] md:hidden"
         aria-label="Menu nhanh"
       >
         {MOBILE_NAV.map((item) => {

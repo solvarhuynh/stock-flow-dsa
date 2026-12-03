@@ -29,7 +29,7 @@ export const NAV_ITEMS = [
   { label: "Nhập / Xuất kho", to: "/transactions", icon: ArrowLeftRight },
   { label: "Cảnh báo tồn kho", to: "/alerts", icon: TriangleAlert },
   { label: "Báo cáo doanh thu", to: "/reports", icon: BarChart3 },
-  { label: "Trực quan DSA", to: "/visualizer", icon: Binary },
+  { label: "DSA Lab", to: "/visualizer", icon: Binary },
   { label: "Hiệu năng", to: "/performance", icon: ChartNoAxesCombined },
   { label: "Hệ thống", to: "/system", icon: Database },
 ] as const;
