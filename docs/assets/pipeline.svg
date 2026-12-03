@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 660" width="1400" height="660" role="img" aria-label="StockFlow Workflow">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#4B463F"/>
+    </marker>
+    <style>
+      .hand-title { font-family: 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', sans-serif; font-weight: 700; fill: #26231F; }
+      .hand-sub { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #6B655D; }
+      .hand-sec { font-family: 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', sans-serif; font-weight: 700; fill: #2E2A25; }
+      .hand-box { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 600; fill: #26231F; }
+      .hand-note { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #5E5850; }
+      .frame { fill: #FFFDF7; stroke: #4B463F; stroke-width: 1.5; rx: 18; }
+      .node { fill: #FFFFFF; stroke: #4B463F; stroke-width: 1.4; rx: 12; }
+      .node-hl { fill: #FEF3C7; stroke: #856404; stroke-width: 1.5; rx: 12; }
+      .dash { fill: none; stroke: #4B463F; stroke-width: 1.5; stroke-dasharray: 6 5; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <!-- Cream canvas background -->
+  <rect x="0" y="0" width="1400" height="660" rx="20" fill="#FDFBF2"/>
+
+  <!-- Header -->
+  <text x="700" y="54" text-anchor="middle" font-size="30" class="hand-title">StockFlow Workflow</text>
+  <text x="700" y="82" text-anchor="middle" font-size="14" letter-spacing="0.6" class="hand-sub">React Frontend · Java Backend · CSV Storage</text>
+
+  <!-- LEFT FRAME: Product Management -->
+  <rect x="38" y="108" width="636" height="510" class="frame"/>
+  <rect x="58" y="124" width="215" height="32" rx="8" fill="#FEF3C7"/>
+  <text x="72" y="146" font-size="18" class="hand-sec">Product Management</text>
+  <text x="652" y="145" text-anchor="end" font-size="12" class="hand-note">M1 (Hash Table) &amp; M2 (AVL Tree)</text>
+
+  <!-- Left nodes -->
+  <rect x="216" y="178" width="280" height="54" class="node"/>
+  <text x="356" y="203" text-anchor="middle" font-size="15" class="hand-box">Product Input</text>
+  <text x="356" y="222" text-anchor="middle" font-size="12" class="hand-note">Create · Update · Delete · Query</text>
+
+  <rect x="76" y="286" width="248" height="68" class="node-hl"/>
+  <text x="200" y="314" text-anchor="middle" font-size="15" class="hand-box">Hash Table</text>
+  <text x="200" y="335" text-anchor="middle" font-size="12" class="hand-note">SKU Lookup O(1) · Chaining &amp; Rehash</text>
+
+  <rect x="388" y="286" width="248" height="68" class="node-hl"/>
+  <text x="512" y="314" text-anchor="middle" font-size="15" class="hand-box">AVL Tree</text>
+  <text x="512" y="335" text-anchor="middle" font-size="12" class="hand-note">Price Index (price, SKU) · O(log n + k)</text>
+
+  <rect x="196" y="408" width="320" height="56" class="node"/>
+  <text x="356" y="434" text-anchor="middle" font-size="15" class="hand-box">CRUD &amp; Search</text>
+  <text x="356" y="453" text-anchor="middle" font-size="12" class="hand-note">Exact SKU Lookup · Ascending Price Range</text>
+
+  <rect x="216" y="516" width="280" height="56" class="node"/>
+  <text x="356" y="542" text-anchor="middle" font-size="15" class="hand-box">Product Catalog</text>
+  <text x="356" y="561" text-anchor="middle" font-size="12" class="hand-note">Saved to products.csv (UTF-8)</text>
+
+  <!-- Left curved dashed connectors -->
+  <path d="M 300 232 Q 230 256 208 282" class="dash" marker-end="url(#arrow)"/>
+  <path d="M 412 232 Q 482 256 504 282" class="dash" marker-end="url(#arrow)"/>
+  <path d="M 324 320 Q 356 312 384 320" class="dash" marker-end="url(#arrow)"/>
+  <text x="356" y="308" text-anchor="middle" font-size="11" class="hand-note">sync price</text>
+  <path d="M 200 354 Q 236 388 286 406" class="dash" marker-end="url(#arrow)"/>
+  <path d="M 512 354 Q 476 388 426 406" class="dash" marker-end="url(#arrow)"/>
+  <path d="M 356 464 L 356 512" class="dash" marker-end="url(#arrow)"/>
+
+  <!-- Bridge connector between frames -->
+  <path d="M 674 320 Q 700 308 722 320" class="dash" marker-end="url(#arrow)"/>
+  <text x="700" y="302" text-anchor="middle" font-size="11" class="hand-note">SKU</text>
+
+  <!-- RIGHT FRAME: Inventory Operations -->
+  <rect x="726" y="108" width="636" height="510" class="frame"/>
+  <rect x="746" y="124" width="222" height="32" rx="8" fill="#FEF3C7"/>
+  <text x="760" y="146" font-size="18" class="hand-sec">Inventory Operations</text>
+  <text x="1340" y="145" text-anchor="end" font-size="12" class="hand-note">M3 (Stack &amp; Revenue) &amp; M4 (Min Heap)</text>
+
+  <!-- Right main column -->
+  <rect x="762" y="178" width="290" height="52" class="node"/>
+  <text x="907" y="202" text-anchor="middle" font-size="15" class="hand-box">Stock In / Out</text>
+  <text x="907" y="220" text-anchor="middle" font-size="12" class="hand-note">Validate Qty &amp; Non-Negative Stock</text>
+
+  <rect x="762" y="268" width="290" height="54" class="node"/>
+  <text x="907" y="293" text-anchor="middle" font-size="15" class="hand-box">Transaction Service</text>
+  <text x="907" y="311" text-anchor="middle" font-size="12" class="hand-note">Record Snapshot (Price &amp; Stock)</text>
+
+  <rect x="762" y="360" width="290" height="60" class="node-hl"/>
+  <text x="907" y="387" text-anchor="middle" font-size="15" class="hand-box">Update Stock &amp; Min Heap</text>
+  <text x="907" y="406" text-anchor="middle" font-size="12" class="hand-note">Top K &amp; Reorder Alerts · O(log n)</text>
+
+  <rect x="762" y="458" width="290" height="54" class="node"/>
+  <text x="907" y="483" text-anchor="middle" font-size="15" class="hand-box">Transaction History</text>
+  <text x="907" y="501" text-anchor="middle" font-size="12" class="hand-note">Saved to transactions.csv (ACTIVE/UNDONE)</text>
+
+  <rect x="762" y="548" width="290" height="52" class="node"/>
+  <text x="907" y="572" text-anchor="middle" font-size="15" class="hand-box">Inventory Reports</text>
+  <text x="907" y="590" text-anchor="middle" font-size="12" class="hand-note">Daily/Monthly Revenue · Stock Value</text>
+
+  <!-- Right side Undo branch -->
+  <rect x="1116" y="360" width="214" height="84" class="node-hl"/>
+  <text x="1223" y="388" text-anchor="middle" font-size="15" class="hand-box">Stack / Undo</text>
+  <text x="1223" y="408" text-anchor="middle" font-size="12" class="hand-note">LIFO O(1) · Optional Rollback</text>
+  <text x="1223" y="426" text-anchor="middle" font-size="11" class="hand-note">Marks UNDONE · Reverts Stock</text>
+
+  <!-- Right vertical main connectors -->
+  <path d="M 907 230 L 907 264" class="dash" marker-end="url(#arrow)"/>
+  <path d="M 907 322 L 907 356" class="dash" marker-end="url(#arrow)"/>
+  <path d="M 907 420 L 907 454" class="dash" marker-end="url(#arrow)"/>
+  <path d="M 907 512 L 907 544" class="dash" marker-end="url(#arrow)"/>
+
+  <!-- Push to Stack (optional undo tracking) -->
+  <path d="M 1052 295 Q 1223 295 1223 356" class="dash" marker-end="url(#arrow)"/>
+  <text x="1186" y="286" text-anchor="middle" font-size="11" class="hand-note">push on success</text>
+
+  <!-- Undo rollback branches back to Update Stock/Min Heap & History -->
+  <path d="M 1116 392 L 1056 392" class="dash" marker-end="url(#arrow)"/>
+  <text x="1086" y="382" text-anchor="middle" font-size="11" class="hand-note">revert</text>
+  <path d="M 1223 444 Q 1223 485 1056 485" class="dash" marker-end="url(#arrow)"/>
+  <text x="1165" y="476" text-anchor="middle" font-size="11" class="hand-note">mark UNDONE</text>
+</svg>
