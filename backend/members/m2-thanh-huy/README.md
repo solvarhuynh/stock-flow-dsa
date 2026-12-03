@@ -1,46 +1,47 @@
-# M2 — Huỳnh Thanh Huy (25110210)
+# M2 · AVL và đánh giá tìm kiếm
 
-## Vai trò
+**Huỳnh Thanh Huy · 25110210**
 
-Phụ trách **Search Engine & AVL Tree** (F03): tự cài đặt cây nhị phân tìm kiếm tự cân bằng `PriceAVLTree` để chỉ mục sản phẩm theo giá, tìm kiếm khoảng giá tăng dần và đồng bộ chỉ mục khi cập nhật giá.
+Phụ trách **R03**, kiểm tra tính nhất quán chỉ mục và thực nghiệm tìm kiếm. Đây là phạm vi được phân lại để giảm tải M1 và M4.
 
-## Các file phụ trách
+## Đọc file nào?
 
-- [PriceAVLTree.java](PriceAVLTree.java) — Cây AVL tự cài đặt (không dùng `TreeMap` hay `TreeSet`).
-- [M2Demo.java](M2Demo.java) — Chương trình demo độc lập và API `/api/demo/m2`.
-- [M2Test.java](M2Test.java) — Bộ unit test cho 4 phép xoay LL, RR, LR, RL, trùng giá, khoảng giá rỗng, cập nhật giá và tính cân bằng.
-- Giao diện liên quan: [products.tsx](../../../frontend/src/routes/products.tsx) (tab Tìm khoảng giá AVL) và [visualizer.tsx](../../../frontend/src/routes/visualizer.tsx) (tab AVL Tree).
+Đọc **demo → avl → check → test**; đọc benchmark sau khi hiểu thuật toán.
 
-## Cấu trúc dữ liệu & Thuật toán
+- [demo.java](demo.java): 8 sản phẩm, có trùng giá; tìm khoảng và kiểm tra ba chỉ mục.
+- [avl.java](avl.java): chèn/xóa, 4 phép cân bằng, tìm khoảng, kiểm tra cây và dữ liệu hình minh họa.
+- [check.java](check.java): đối chiếu số lượng, thứ tự AVL, tham chiếu Hash/AVL, tính hợp lệ Heap và gốc tồn thấp nhất.
+- [hash_bench.java](hash_bench.java): chạy/in so sánh Linear, Binary, Hash, gồm tìm thấy và không thấy.
+- [search_cases.java](search_cases.java): đo theo kích thước, hệ số tải và khóa va chạm; dùng Hash của M1.
+- [test.java](test.java): 9 kiểm thử về phép xoay, trùng giá, sửa giá, dữ liệu lớn và dữ liệu không hợp lệ.
 
-- **Khóa kết hợp (Composite Key):** `(price, sku)`. So sánh theo `price` trước; nếu nhiều sản phẩm cùng giá thì so sánh tiếp theo `sku` để đảm bảo mỗi nút là duy nhất và xóa đúng sản phẩm.
-- **Cân bằng AVL:** Mỗi nút lưu `height`; hệ số cân bằng `BF = height(left) - height(right)` luôn thỏa `|BF| <= 1` nhờ 4 phép xoay `LL` (quay phải), `RR` (quay trái), `LR` (quay trái rồi phải), `RL` (quay phải rồi trái).
-- **Truy vấn khoảng giá `rangeSearch(minPrice, maxPrice)`:** Duyệt trung thứ tự (In-order) có **cắt tỉa nhánh** — chỉ rẽ trái khi `node.price >= minPrice` và chỉ rẽ phải khi `node.price <= maxPrice`, nhờ đó trả về danh sách tăng dần mà không cần sắp xếp lại.
-- **Cập nhật giá:** Xóa khóa `(oldPrice, sku)` trước khi đổi giá rồi chèn khóa `(newPrice, sku)` để không còn nút giá cũ.
+Phối hợp: M2 phụ trách khoảng giá trong [inventory.java](../../app/inventory.java), lời gọi kiểm tra/đo trong [lab.java](../../app/lab.java), tab khoảng giá/AVL và trang [Đo hiệu năng](../../../frontend/src/routes/performance.tsx). Bộ đo chung nằm ở [benchmark/](../../benchmark/); M4 cùng kiểm tra phép đo Heap.
 
-## Độ phức tạp
+## Chạy thử
 
-| Thao tác | Thời gian | Ghi chú |
-| --- | --- | --- |
-| `insert(product)` | $O(\log n)$ | Tối đa 1 lần xoay đơn hoặc kép |
-| `delete(price, sku)` | $O(\log n)$ | Tái cân bằng ngược lên gốc |
-| `updatePrice(p, old, new)` | $O(\log n)$ | 1 lần `delete` + 1 lần `insert` |
-| `rangeSearch(min, max)` | $O(\log n + k)$ | `k` là số sản phẩm khớp (chưa tính xuất JSON) |
-
-## Cách chạy Demo & Test
+Chạy tại thư mục gốc repository:
 
 ```powershell
-# Chạy demo M2 qua npm
 npm run demo -- m2
-
-# Chạy trực tiếp unit test của M2 (sau khi build)
+npm run benchmark:m2
 npm run backend:build
-java "-Dfile.encoding=UTF-8" -cp backend\build\classes stockflow.members.m2.M2Test
+java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.members.m2.test
 ```
 
-## Điểm cần nắm khi vấn đáp
+`benchmark:m1` là tên lệnh cũ, vẫn chạy cùng bộ đo để tương thích. Thời gian phụ thuộc máy/JVM; dùng kết quả vừa chạy cho báo cáo.
 
-1. So sánh 4 trường hợp mất cân bằng LL, RR, LR, RL và cách nhận biết qua Balance Factor.
-2. Tại sao cần dùng khóa kết hợp `(price, sku)` thay vì chỉ dùng `price`?
-3. Giải thích vì sao `rangeSearch` đạt $O(\log n + k)$ và chứng minh bằng chỉ số `visitedNodes` trên giao diện.
-4. Điều gì xảy ra nếu sửa trực tiếp `product.setPrice(...)` mà quên xóa nút cũ khỏi cây AVL?
+## Trình bày trong 2 phút
+
+1. **Bài toán (20 giây):** “Để liệt kê tăng dần theo khoảng giá, em dùng AVL với khóa `(giá, SKU)`.”
+2. **Kết quả (40 giây):** chạy demo khoảng **200.000–900.000đ**. Có **6 sản phẩm**, tăng dần; hai sản phẩm cùng giá **320.000đ** đều xuất hiện. Chỉ chiều cao, số nút thăm và trạng thái cân bằng.
+3. **Tính đúng (30 giây):** giải thích một phép xoay trong `rebalance`, rồi chỉ kết quả kiểm tra đồng bộ Hash/AVL/Heap. Bộ kiểm tra phát hiện lỗi để nhóm sửa; nó không tự sửa dữ liệu.
+4. **Thực nghiệm (30 giây):** mở trang Đo hiệu năng, dùng kết quả đã chạy. So sánh Linear/Binary/Hash, chỉ riêng chi phí dựng bảng và sắp xếp; nêu giới hạn khi nhiều khóa va chạm.
+
+Khi mở code, tập trung **`rebalance`, `deleteNode`, `rangeSearchRecursive`, `verifyAll`**. Không chờ chạy cả benchmark ngay giữa phần demo 2 phút.
+
+## Cần trả lời được
+
+- **Vì sao khóa gồm cả SKU?** Để nhiều sản phẩm trùng giá vẫn có vị trí riêng và thứ tự xác định.
+- **Tìm khoảng nhanh thế nào?** O(log n + k), với k kết quả; bỏ nhánh chắc chắn ngoài khoảng, duyệt trái–gốc–phải để có thứ tự tăng dần. Chèn/xóa O(log n).
+- **Đổi giá thế nào?** Xóa khóa cũ trước khi sửa đối tượng, sau đó chèn khóa mới để tránh nút lỗi thời.
+- **Benchmark có chứng minh Big-O không?** Không; số đo hỗ trợ phân tích lý thuyết. Cần nêu kích thước, warmup, số lần lặp, chi phí chuẩn bị và trường hợp xấu nhất.
