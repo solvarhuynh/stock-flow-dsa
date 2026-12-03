@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 660" width="1400" height="660" role="img" aria-label="StockFlow Workflow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 660" width="1400" height="660" role="img" aria-label="Quy trình hoạt động của StockFlow">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 1 1 L 9 5 L 1 9 z" fill="#4B463F"/>
@@ -17,99 +17,99 @@
     </style>
   </defs>
 
-  <!-- Cream canvas background -->
+  <!-- Nền màu kem -->
   <rect x="0" y="0" width="1400" height="660" rx="20" fill="#FDFBF2"/>
 
-  <!-- Header -->
-  <text x="700" y="54" text-anchor="middle" font-size="30" class="hand-title">StockFlow Workflow</text>
-  <text x="700" y="82" text-anchor="middle" font-size="14" letter-spacing="0.6" class="hand-sub">React Frontend · Java Backend · CSV Storage</text>
+  <!-- Tiêu đề -->
+  <text x="700" y="54" text-anchor="middle" font-size="30" class="hand-title">Quy trình StockFlow</text>
+  <text x="700" y="82" text-anchor="middle" font-size="14" letter-spacing="0.6" class="hand-sub">Frontend React · Backend Java · Lưu trữ CSV</text>
 
-  <!-- LEFT FRAME: Product Management -->
+  <!-- KHUNG TRÁI: Quản lý sản phẩm -->
   <rect x="38" y="108" width="636" height="510" class="frame"/>
   <rect x="58" y="124" width="215" height="32" rx="8" fill="#FEF3C7"/>
-  <text x="72" y="146" font-size="18" class="hand-sec">Product Management</text>
-  <text x="652" y="145" text-anchor="end" font-size="12" class="hand-note">M1 (Hash Table) &amp; M2 (AVL Tree)</text>
+  <text x="72" y="146" font-size="18" class="hand-sec">Quản lý sản phẩm</text>
+  <text x="652" y="145" text-anchor="end" font-size="12" class="hand-note">M1 (Bảng băm) &amp; M2 (Cây AVL)</text>
 
-  <!-- Left nodes -->
+  <!-- Các nút bên trái -->
   <rect x="216" y="178" width="280" height="54" class="node"/>
-  <text x="356" y="203" text-anchor="middle" font-size="15" class="hand-box">Product Input</text>
-  <text x="356" y="222" text-anchor="middle" font-size="12" class="hand-note">Create · Update · Delete · Query</text>
+  <text x="356" y="203" text-anchor="middle" font-size="15" class="hand-box">Thông tin sản phẩm</text>
+  <text x="356" y="222" text-anchor="middle" font-size="12" class="hand-note">Thêm · Sửa · Xóa · Tra cứu</text>
 
   <rect x="76" y="286" width="248" height="68" class="node-hl"/>
-  <text x="200" y="314" text-anchor="middle" font-size="15" class="hand-box">Hash Table</text>
-  <text x="200" y="335" text-anchor="middle" font-size="12" class="hand-note">SKU Lookup O(1) · Chaining &amp; Rehash</text>
+  <text x="200" y="314" text-anchor="middle" font-size="15" class="hand-box">Bảng băm</text>
+  <text x="200" y="335" text-anchor="middle" font-size="12" class="hand-note">Tra SKU O(1) · Chaining và mở rộng</text>
 
   <rect x="388" y="286" width="248" height="68" class="node-hl"/>
-  <text x="512" y="314" text-anchor="middle" font-size="15" class="hand-box">AVL Tree</text>
-  <text x="512" y="335" text-anchor="middle" font-size="12" class="hand-note">Price Index (price, SKU) · O(log n + k)</text>
+  <text x="512" y="314" text-anchor="middle" font-size="15" class="hand-box">Cây AVL</text>
+  <text x="512" y="335" text-anchor="middle" font-size="12" class="hand-note">Chỉ mục giá (giá, SKU) · O(log n + k)</text>
 
   <rect x="196" y="408" width="320" height="56" class="node"/>
-  <text x="356" y="434" text-anchor="middle" font-size="15" class="hand-box">CRUD &amp; Search</text>
-  <text x="356" y="453" text-anchor="middle" font-size="12" class="hand-note">Exact SKU Lookup · Ascending Price Range</text>
+  <text x="356" y="434" text-anchor="middle" font-size="15" class="hand-box">Quản lý và tìm kiếm</text>
+  <text x="356" y="453" text-anchor="middle" font-size="12" class="hand-note">Tra SKU chính xác · Khoảng giá tăng dần</text>
 
   <rect x="216" y="516" width="280" height="56" class="node"/>
-  <text x="356" y="542" text-anchor="middle" font-size="15" class="hand-box">Product Catalog</text>
-  <text x="356" y="561" text-anchor="middle" font-size="12" class="hand-note">Saved to products.csv (UTF-8)</text>
+  <text x="356" y="542" text-anchor="middle" font-size="15" class="hand-box">Danh mục sản phẩm</text>
+  <text x="356" y="561" text-anchor="middle" font-size="12" class="hand-note">Lưu vào products.csv (UTF-8)</text>
 
-  <!-- Left curved dashed connectors -->
+  <!-- Đường nối nét đứt bên trái -->
   <path d="M 300 232 Q 230 256 208 282" class="dash" marker-end="url(#arrow)"/>
   <path d="M 412 232 Q 482 256 504 282" class="dash" marker-end="url(#arrow)"/>
   <path d="M 324 320 Q 356 312 384 320" class="dash" marker-end="url(#arrow)"/>
-  <text x="356" y="308" text-anchor="middle" font-size="11" class="hand-note">sync price</text>
+  <text x="356" y="308" text-anchor="middle" font-size="11" class="hand-note">đồng bộ giá</text>
   <path d="M 200 354 Q 236 388 286 406" class="dash" marker-end="url(#arrow)"/>
   <path d="M 512 354 Q 476 388 426 406" class="dash" marker-end="url(#arrow)"/>
   <path d="M 356 464 L 356 512" class="dash" marker-end="url(#arrow)"/>
 
-  <!-- Bridge connector between frames -->
+  <!-- Đường nối giữa hai khung -->
   <path d="M 674 320 Q 700 308 722 320" class="dash" marker-end="url(#arrow)"/>
   <text x="700" y="302" text-anchor="middle" font-size="11" class="hand-note">SKU</text>
 
-  <!-- RIGHT FRAME: Inventory Operations -->
+  <!-- KHUNG PHẢI: Nghiệp vụ tồn kho -->
   <rect x="726" y="108" width="636" height="510" class="frame"/>
   <rect x="746" y="124" width="222" height="32" rx="8" fill="#FEF3C7"/>
-  <text x="760" y="146" font-size="18" class="hand-sec">Inventory Operations</text>
-  <text x="1340" y="145" text-anchor="end" font-size="12" class="hand-note">M3 (Stack &amp; Revenue) &amp; M4 (Min Heap)</text>
+  <text x="760" y="146" font-size="18" class="hand-sec">Nghiệp vụ tồn kho</text>
+  <text x="1340" y="145" text-anchor="end" font-size="12" class="hand-note">M3 (Ngăn xếp, doanh thu) &amp; M4 (Min Heap)</text>
 
-  <!-- Right main column -->
+  <!-- Cột nghiệp vụ chính bên phải -->
   <rect x="762" y="178" width="290" height="52" class="node"/>
-  <text x="907" y="202" text-anchor="middle" font-size="15" class="hand-box">Stock In / Out</text>
-  <text x="907" y="220" text-anchor="middle" font-size="12" class="hand-note">Validate Qty &amp; Non-Negative Stock</text>
+  <text x="907" y="202" text-anchor="middle" font-size="15" class="hand-box">Nhập / xuất kho</text>
+  <text x="907" y="220" text-anchor="middle" font-size="12" class="hand-note">Kiểm tra số lượng và tồn kho không âm</text>
 
   <rect x="762" y="268" width="290" height="54" class="node"/>
-  <text x="907" y="293" text-anchor="middle" font-size="15" class="hand-box">Transaction Service</text>
-  <text x="907" y="311" text-anchor="middle" font-size="12" class="hand-note">Record Snapshot (Price &amp; Stock)</text>
+  <text x="907" y="293" text-anchor="middle" font-size="15" class="hand-box">Dịch vụ giao dịch</text>
+  <text x="907" y="311" text-anchor="middle" font-size="12" class="hand-note">Lưu giá và tồn kho tại thời điểm giao dịch</text>
 
   <rect x="762" y="360" width="290" height="60" class="node-hl"/>
-  <text x="907" y="387" text-anchor="middle" font-size="15" class="hand-box">Update Stock &amp; Min Heap</text>
-  <text x="907" y="406" text-anchor="middle" font-size="12" class="hand-note">Top K &amp; Reorder Alerts · O(log n)</text>
+  <text x="907" y="387" text-anchor="middle" font-size="15" class="hand-box">Cập nhật tồn kho và Min Heap</text>
+  <text x="907" y="406" text-anchor="middle" font-size="12" class="hand-note">Top K và cảnh báo nhập thêm · O(log n)</text>
 
   <rect x="762" y="458" width="290" height="54" class="node"/>
-  <text x="907" y="483" text-anchor="middle" font-size="15" class="hand-box">Transaction History</text>
-  <text x="907" y="501" text-anchor="middle" font-size="12" class="hand-note">Saved to transactions.csv (ACTIVE/UNDONE)</text>
+  <text x="907" y="483" text-anchor="middle" font-size="15" class="hand-box">Lịch sử giao dịch</text>
+  <text x="907" y="501" text-anchor="middle" font-size="12" class="hand-note">Lưu vào transactions.csv (ACTIVE/UNDONE)</text>
 
   <rect x="762" y="548" width="290" height="52" class="node"/>
-  <text x="907" y="572" text-anchor="middle" font-size="15" class="hand-box">Inventory Reports</text>
-  <text x="907" y="590" text-anchor="middle" font-size="12" class="hand-note">Daily/Monthly Revenue · Stock Value</text>
+  <text x="907" y="572" text-anchor="middle" font-size="15" class="hand-box">Báo cáo kho hàng</text>
+  <text x="907" y="590" text-anchor="middle" font-size="12" class="hand-note">Doanh thu ngày/tháng · Giá trị tồn kho</text>
 
-  <!-- Right side Undo branch -->
+  <!-- Nhánh hoàn tác bên phải -->
   <rect x="1116" y="360" width="214" height="84" class="node-hl"/>
-  <text x="1223" y="388" text-anchor="middle" font-size="15" class="hand-box">Stack / Undo</text>
-  <text x="1223" y="408" text-anchor="middle" font-size="12" class="hand-note">LIFO O(1) · Optional Rollback</text>
-  <text x="1223" y="426" text-anchor="middle" font-size="11" class="hand-note">Marks UNDONE · Reverts Stock</text>
+  <text x="1223" y="388" text-anchor="middle" font-size="15" class="hand-box">Ngăn xếp / Hoàn tác</text>
+  <text x="1223" y="408" text-anchor="middle" font-size="12" class="hand-note">LIFO O(1) · Cho phép khôi phục</text>
+  <text x="1223" y="426" text-anchor="middle" font-size="11" class="hand-note">Đánh dấu UNDONE · Khôi phục tồn</text>
 
-  <!-- Right vertical main connectors -->
+  <!-- Các đường nối dọc bên phải -->
   <path d="M 907 230 L 907 264" class="dash" marker-end="url(#arrow)"/>
   <path d="M 907 322 L 907 356" class="dash" marker-end="url(#arrow)"/>
   <path d="M 907 420 L 907 454" class="dash" marker-end="url(#arrow)"/>
   <path d="M 907 512 L 907 544" class="dash" marker-end="url(#arrow)"/>
 
-  <!-- Push to Stack (optional undo tracking) -->
+  <!-- Đưa vào ngăn xếp để theo dõi thao tác hoàn tác -->
   <path d="M 1052 295 Q 1223 295 1223 356" class="dash" marker-end="url(#arrow)"/>
-  <text x="1186" y="286" text-anchor="middle" font-size="11" class="hand-note">push on success</text>
+  <text x="1186" y="286" text-anchor="middle" font-size="11" class="hand-note">lưu khi thành công</text>
 
-  <!-- Undo rollback branches back to Update Stock/Min Heap & History -->
+  <!-- Nhánh hoàn tác cập nhật lại tồn kho, Min Heap và lịch sử -->
   <path d="M 1116 392 L 1056 392" class="dash" marker-end="url(#arrow)"/>
-  <text x="1086" y="382" text-anchor="middle" font-size="11" class="hand-note">revert</text>
+  <text x="1086" y="382" text-anchor="middle" font-size="11" class="hand-note">khôi phục</text>
   <path d="M 1223 444 Q 1223 485 1056 485" class="dash" marker-end="url(#arrow)"/>
-  <text x="1165" y="476" text-anchor="middle" font-size="11" class="hand-note">mark UNDONE</text>
+  <text x="1165" y="476" text-anchor="middle" font-size="11" class="hand-note">đánh dấu UNDONE</text>
 </svg>
