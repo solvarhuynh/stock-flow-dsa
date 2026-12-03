@@ -1,4 +1,4 @@
-# References, Licenses & Academic Integrity
+# Nguồn tham khảo, giấy phép và liêm chính học thuật
 
 ## 1. Repository nguồn tham khảo
 
@@ -11,6 +11,9 @@ Các thành phần đã được tái cấu trúc hoặc viết mới hoàn toà
 - Nghiệp vụ mới: Price Range Search, Stock In / Stock Out, Transaction History, Low-stock Alerts (phân biệt Top K và ngưỡng `reorderLevel`), Undo Transaction và Daily/Monthly Revenue Reports.
 
 ## 2. Nguồn dữ liệu & Giấy phép
+
+**Hiện tại:** bộ mẫu mô phỏng tiếng Việt được sinh độc lập bằng `DataGenerator`; không phát hành CSV trên Git. Các trích dẫn Kaggle bên dưới mô tả bộ tiếng Anh đã dùng trước đây, không phải nguồn dữ liệu kinh doanh cho bộ mẫu mới. Xem [hướng dẫn dữ liệu](../backend/data/README.md).
+
 
 - **Tập sản phẩm gốc (10.000 bản ghi SKU/tên/danh mục/tồn kho ban đầu):** Chuyển đổi từ `san_pham.csv` của repository nguồn, trích xuất từ [Global E-Commerce Dataset (1M Records, 2024–2026, v1)](https://www.kaggle.com/datasets/akrambelha/global-e-commerce-dataset-1m-records-20242026) do Akram Belhadi công bố trên Kaggle.
 - **Giấy phép dữ liệu nguồn:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
@@ -29,4 +32,11 @@ Các thành phần đã được tái cấu trúc hoặc viết mới hoàn toà
 
 ## 5. Minh bạch về hỗ trợ AI
 
-Một phần công việc chuyển đổi repository từ C++17 sang Java 17, cấu trúc hóa mã nguồn, giao diện React/TypeScript, kiểm thử và tài liệu kỹ thuật được hỗ trợ bởi công cụ AI lập trình (Antigravity / Gemini) dưới sự chỉ đạo và kiểm duyệt yêu cầu của nhóm. Nhóm chịu trách nhiệm đọc hiểu, kiểm chứng, bảo trì và giải trình toàn bộ thuật toán trong quá trình bảo vệ đồ án.
+Một phần công việc chuyển đổi repository từ C++17 sang Java 17, cấu trúc hóa mã nguồn, giao diện React/TypeScript, kiểm thử và tài liệu kỹ thuật được hỗ trợ bởi công cụ AI lập trình (Antigravity / Gemini và OpenAI Codex) dưới sự chỉ đạo và kiểm duyệt yêu cầu của nhóm. Nhóm chịu trách nhiệm đọc hiểu, kiểm chứng, bảo trì và giải trình toàn bộ thuật toán trong quá trình bảo vệ đồ án.
+
+## 6. Tham khảo thiết kế giao diện
+
+- [Anthropic frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design): hướng dẫn chọn bố cục, màu sắc, kiểu chữ và kiểm tra giao diện; được tải về môi trường phát triển, không nhúng skill vào mã nguồn ứng dụng.
+- [shadcn/ui dashboard](https://ui.shadcn.com/blocks/dashboard) và [sidebar](https://ui.shadcn.com/blocks/sidebar): tham khảo cách tổ chức điều hướng và vùng nội dung. Giao diện StockFlow được chỉnh bằng các component React/Radix hiện có.
+- Phông chữ [Source Sans 3](https://github.com/adobe-fonts/source-sans) và [IBM Plex](https://github.com/IBM/plex): giấy phép SIL Open Font License; tải qua Google Fonts, có phông hệ thống dự phòng khi ngoại tuyến.
+- Các nguồn dữ liệu tiếng Việt khảo sát nhưng không sử dụng: [Vietnamese E-commerce Dataset](https://github.com/phuonglt26/Vietnamese-E-commerce-Dataset), [Tiki Data Analysis](https://github.com/phamkhoa18/tiki-data-analysis).
