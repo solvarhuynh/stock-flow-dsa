@@ -94,8 +94,6 @@ npm run benchmark:m2        # M2: so sánh Linear / Binary / Hash
 npm run demo -- m1          # Đổi m1 thành m2, m3 hoặc m4
 ```
 
-Demo terminal trình bày từng bước bằng tiếng Việt, có số liệu và cấu trúc dữ liệu từ Java. Thêm `--json` nếu cần dữ liệu thô, ví dụ `npm run demo -- m3 --json`. Xem [kịch bản trình bày M3](backend/members/m3-quang-huy/README.md#trình-bày-trong-2-phút) để tập giải thích nhập, xuất, Stack và Undo.
-
 Chạy riêng từng phần bằng `npm run backend:start` và `npm run frontend:dev`. Maven là tùy chọn; backend không cần thư viện JAR ngoài.
 
 <details>
