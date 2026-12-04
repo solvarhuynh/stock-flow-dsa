@@ -15,6 +15,8 @@ StockFlow là ứng dụng quản lý kho hàng, dùng **bảng băm, cây AVL, 
 
 ![Giao diện tổng quan StockFlow với dữ liệu mô phỏng tiếng Việt](docs/assets/interface.png)
 
+![Sơ đồ quy trình hoạt động của StockFlow](docs/assets/pipeline.svg)
+
 ## Chạy nhanh
 
 Cài **JDK 17 trở lên** và **Node.js 22.13+ thuộc dòng 22, hoặc bản LTS mới hơn tương thích Vite 8**. Kiểm tra `java -version`, `javac -version` và `node -v` trước khi chạy.
