@@ -13,7 +13,11 @@
 
 StockFlow là ứng dụng quản lý kho hàng, dùng **bảng băm, cây AVL, Min Heap và ngăn xếp tự cài đặt**.
 
-![Giao diện tổng quan StockFlow với dữ liệu mô phỏng tiếng Việt](docs/assets/interface.png)
+## Giao diện
+
+![Giao diện tổng quan StockFlow với dữ liệu mô phỏng tiếng Việt](docs/assets/interface-preview.png)
+
+## Quy trình hoạt động
 
 ![Sơ đồ quy trình hoạt động của StockFlow](docs/assets/pipeline.svg)
 
