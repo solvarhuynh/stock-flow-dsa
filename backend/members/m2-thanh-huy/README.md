@@ -6,14 +6,15 @@ Phụ trách **R03**, kiểm tra tính nhất quán chỉ mục và thực nghi�
 
 ## Đọc file nào?
 
-Đọc **demo → avl → check → test**; đọc benchmark sau khi hiểu thuật toán.
+Đọc **demo → avl → check**; `avl_view` chỉ là dữ liệu vẽ cây. Bộ đo tìm kiếm nằm trong `backend/benchmark/`, đọc sau khi hiểu thuật toán.
 
 - [demo.java](demo.java): 8 sản phẩm, có trùng giá; tìm khoảng và kiểm tra ba chỉ mục.
-- [avl.java](avl.java): chèn/xóa, 4 phép cân bằng, tìm khoảng, kiểm tra cây và dữ liệu hình minh họa.
-- [check.java](check.java): đối chiếu số lượng, thứ tự AVL, tham chiếu Hash/AVL, tính hợp lệ Heap và gốc tồn thấp nhất.
-- [hash_bench.java](hash_bench.java): chạy/in so sánh Linear, Binary, Hash, gồm tìm thấy và không thấy.
-- [search_cases.java](search_cases.java): đo theo kích thước, hệ số tải và khóa va chạm; dùng Hash của M1.
-- [test.java](test.java): 9 kiểm thử về phép xoay, trùng giá, sửa giá, dữ liệu lớn và dữ liệu không hợp lệ.
+- [avl.java](avl.java): chèn/xóa, 4 phép cân bằng, tìm khoảng, duyệt cây — phần thuật toán chính.
+- [avl_view.java](avl_view.java): dựng dữ liệu cây SVG cho DSA Lab, không sửa cây.
+- [check.java](check.java): kiểm tra bất biến AVL và đối chiếu số lượng, thứ tự, tham chiếu Hash/AVL, Heap.
+- [hash_bench.java](../../benchmark/hash_bench.java): chạy/in so sánh Linear, Binary, Hash, gồm tìm thấy và không thấy.
+- [search_cases.java](../../benchmark/search_cases.java): đo theo kích thước, hệ số tải và khóa va chạm; dùng Hash của M1.
+- [m2_test.java](../../tests/m2_test.java): 9 kiểm thử về phép xoay, trùng giá, sửa giá, dữ liệu lớn và dữ liệu không hợp lệ.
 
 Phối hợp: M2 phụ trách khoảng giá trong [inventory.java](../../app/inventory.java), lời gọi kiểm tra/đo trong [lab.java](../../app/lab.java), tab khoảng giá/AVL và trang [Đo hiệu năng](../../../frontend/src/routes/performance.tsx). Bộ đo chung nằm ở [benchmark/](../../benchmark/); M4 cùng kiểm tra phép đo Heap.
 
@@ -25,7 +26,7 @@ Chạy tại thư mục gốc repository:
 npm run demo -- m2
 npm run benchmark:m2
 npm run backend:build
-java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.members.m2.test
+java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.tests.m2_test
 ```
 
 `benchmark:m1` là tên lệnh cũ, vẫn chạy cùng bộ đo để tương thích. Thời gian phụ thuộc máy/JVM; dùng kết quả vừa chạy cho báo cáo.

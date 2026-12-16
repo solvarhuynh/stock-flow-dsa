@@ -6,13 +6,13 @@ Phụ trách **R04, R05, A01, A02**: nhập/xuất, lịch sử CSV, Undo và do
 
 ## Đọc file nào?
 
-Đọc **demo → stack → transactions → revenue → test**.
+Đọc **demo → stack → transactions → revenue**.
 
 - [demo.java](demo.java): nhập 15, xuất 6, thử xuất vượt tồn, sau đó Undo.
 - [stack.java](stack.java): ngăn xếp liên kết tự viết, `push`, `peek`, `pop` theo LIFO.
 - [transactions.java](transactions.java): nhập/xuất/Undo, giữ lịch sử, dựng lại Stack; lớp `csv` cuối file đọc/ghi giao dịch.
 - [revenue.java](revenue.java): doanh thu tổng hợp, theo ngày/tháng từ các lần xuất còn hiệu lực.
-- [test.java](test.java): 7 kiểm thử về LIFO, tồn kho, từ chối sai, Undo, doanh thu và demo.
+- [m3_test.java](../../tests/m3_test.java): 7 kiểm thử về LIFO, tồn kho, từ chối sai, Undo, doanh thu và demo.
 
 Phối hợp: M3 phụ trách nhập/xuất/Undo trong [actions.java](../../app/actions.java), lưu/khôi phục giao dịch cùng nhóm trong [inventory_csv.java](../../app/inventory_csv.java), các trang [giao dịch](../../../frontend/src/routes/transactions.tsx) và [báo cáo](../../../frontend/src/routes/reports.tsx).
 
@@ -23,7 +23,7 @@ Chạy tại thư mục gốc repository:
 ```powershell
 npm run demo -- m3
 npm run backend:build
-java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.members.m3.test
+java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.tests.m3_test
 ```
 
 Demo in từng bước bằng tiếng Việt và chạy trong RAM. Thêm `--json` khi cần dữ liệu thô. Lưu bền vững được kiểm tra qua web và kiểm thử tích hợp.

@@ -1,4 +1,4 @@
-package stockflow.members.m2;
+package stockflow.benchmark;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -7,7 +7,8 @@ import java.util.Map;
 import stockflow.members.m1.hash;
 import stockflow.shared.product;
 
-// M2 phụ trách phép đo tìm kiếm; M1 giải thích thuật toán Hash được đo.
+// M2 phụ trách phép đo tìm kiếm (bộ đo tìm kiếm nằm cạnh các benchmark khác).
+// M1 giải thích thuật toán Hash được đo.
 public class hash_bench {
     public static Map<String, Object> runFullSuite(List<Integer> sizes, int iterations, boolean warmup) {
         List<Integer> targetSizes = (sizes == null || sizes.isEmpty())

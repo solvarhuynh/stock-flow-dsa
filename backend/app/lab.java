@@ -5,9 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import stockflow.members.m1.hash;
+import stockflow.members.m1.hash_view;
 import stockflow.members.m1.products;
 import stockflow.members.m2.check;
-import stockflow.members.m2.hash_bench;
+import stockflow.benchmark.hash_bench;
 import stockflow.shared.api_error;
 import stockflow.shared.json;
 import stockflow.shared.product;
@@ -38,7 +39,7 @@ public class lab {
         String op = json.optionalString(payload, "op", "snapshot").toLowerCase();
         String focusSku = "";
         String message;
-        hash.LookupTrace trace = null;
+        hash_view.LookupTrace trace = null;
         boolean rehashed = false;
 
         switch (op) {
@@ -74,7 +75,7 @@ public class lab {
             case "search" -> {
                 String sku = json.requireString(payload, "sku").toUpperCase();
                 focusSku = sku;
-                hash.LookupResult res = s.hashSandbox.getWithTrace(sku);
+                hash_view.LookupResult res = s.hashSandbox.getWithTrace(sku);
                 trace = res.trace;
                 message = res.product != null
                         ? "Tìm thấy " + sku + " tại bucket [" + trace.bucketIndex + "] sau " + trace.comparisons + " phép so sánh."

@@ -4,26 +4,26 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
-import stockflow.members.m1.hash.*;
+import stockflow.members.m1.hash.Entry;
 import stockflow.shared.product;
 
-// Thống kê và snapshot từ bảng băm thật; không tham gia lưu trữ sản phẩm.
+// Lớp chỉ đọc: trace tra cứu, thống kê va chạm và snapshot cho DSA Lab.
+// Không lưu dữ liệu riêng; mọi số liệu đọc trực tiếp từ bảng băm thật của hash.
 public class hash_view {
     private final hash table;
+
     hash_view(hash table) { this.table = table; }
 
+    // Tra SKU nhưng ghi lại bucket, số so sánh và thời gian để giải thích O(1) trung bình.
     public LookupResult getWithTrace(String sku) {
         String key = hash.normalizeKey(sku);
         long startNs = System.nanoTime();
         long hashValue = hash.computeHash(key);
         int idx = table.bucketIndexFor(hashValue, table.buckets.length);
-        Entry current = table.buckets[idx];
+        product found = null;
         int comparisons = 0;
         int chainLength = 0;
-        product found = null;
-
-        while (current != null) {
+        for (Entry current = table.buckets[idx]; current != null; current = current.next) {
             chainLength++;
             if (found == null) {
                 comparisons++;
@@ -31,17 +31,10 @@ public class hash_view {
                     found = current.value;
                 }
             }
-            current = current.next;
         }
         double elapsedMs = (System.nanoTime() - startNs) / 1_000_000.0;
         LookupTrace trace = new LookupTrace(
-                key,
-                Long.toString(hashValue),
-                idx,
-                chainLength,
-                comparisons,
-                round4(elapsedMs),
-                found != null);
+                key, Long.toString(hashValue), idx, chainLength, comparisons, round4(elapsedMs), found != null);
         return new LookupResult(found, trace);
     }
 
@@ -60,7 +53,7 @@ public class hash_view {
         for (Entry head : table.buckets) {
             int len = chainLength(head);
             if (len > 1) {
-                collisions += (len - 1);
+                collisions += len - 1;
             }
         }
         return collisions;
@@ -69,17 +62,9 @@ public class hash_view {
     public int getMaxChainLength() {
         int max = 0;
         for (Entry head : table.buckets) {
-            int len = chainLength(head);
-            if (len > max) {
-                max = len;
-            }
+            max = Math.max(max, chainLength(head));
         }
         return max;
-    }
-
-    public double getAverageNonEmptyChainLength() {
-        int used = getUsedBucketsCount();
-        return used == 0 ? 0.0 : round4((double) table.size / used);
     }
 
     public int getUsedBucketsCount() {
@@ -92,65 +77,69 @@ public class hash_view {
         return used;
     }
 
+    public double getAverageNonEmptyChainLength() {
+        int used = getUsedBucketsCount();
+        return used == 0 ? 0.0 : round4((double) table.size / used);
+    }
+
+    // Phân bố độ dài chuỗi: "0" là số bucket rỗng, "1" là bucket có đúng 1 phần tử...
+    // Đếm bằng mảng nên không cần TreeMap (cấu trúc bị cấm thay thế).
     public Map<String, Integer> getChainLengthDistribution() {
-        Map<Integer, Integer> counts = new TreeMap<>();
+        int[] counts = new int[getMaxChainLength() + 1];
         for (Entry head : table.buckets) {
-            int len = chainLength(head);
-            counts.put(len, counts.getOrDefault(len, 0) + 1);
+            counts[chainLength(head)]++;
         }
         Map<String, Integer> out = new LinkedHashMap<>();
-        for (Map.Entry<Integer, Integer> e : counts.entrySet()) {
-            out.put(String.valueOf(e.getKey()), e.getValue());
+        for (int len = 0; len < counts.length; len++) {
+            if (counts[len] > 0) {
+                out.put(String.valueOf(len), counts[len]);
+            }
         }
         return out;
     }
 
     private static int chainLength(Entry head) {
         int len = 0;
-        Entry current = head;
-        while (current != null) {
+        for (Entry current = head; current != null; current = current.next) {
             len++;
-            current = current.next;
         }
         return len;
     }
 
+    // Snapshot giới hạn số bucket hiển thị, ưu tiên bucket va chạm và bucket của SKU đang xem.
     public Map<String, Object> getSnapshot(int limit, String focusSku) {
         int safeLimit = Math.max(1, Math.min(limit, 64));
-        List<Integer> selectedIndices = new ArrayList<>();
+        List<Integer> selected = new ArrayList<>();
         int focusBucket = -1;
-
         if (focusSku != null && !focusSku.trim().isEmpty()) {
-            String key = hash.normalizeKey(focusSku);
-            focusBucket = table.bucketIndexFor(hash.computeHash(key), table.buckets.length);
-            selectedIndices.add(focusBucket);
+            focusBucket = table.bucketIndexFor(hash.computeHash(hash.normalizeKey(focusSku)), table.buckets.length);
+            selected.add(focusBucket);
         }
-
         if (table.buckets.length <= safeLimit) {
             for (int i = 0; i < table.buckets.length; i++) {
-                if (!selectedIndices.contains(i)) {
-                    selectedIndices.add(i);
+                if (!selected.contains(i)) {
+                    selected.add(i);
                 }
             }
         } else {
-            // Prioritize colliding buckets so collisions are always visible on large tables
-            for (int i = 0; i < table.buckets.length && selectedIndices.size() < safeLimit; i++) {
-                if (i != focusBucket && table.buckets[i] != null && table.buckets[i].next != null) {
-                    selectedIndices.add(i);
+            for (int i = 0; i < table.buckets.length && selected.size() < safeLimit; i++) {
+                Entry head = table.buckets[i];
+                if (i != focusBucket && head != null && head.next != null) {
+                    selected.add(i);
                 }
             }
-            for (int i = 0; i < table.buckets.length && selectedIndices.size() < safeLimit; i++) {
-                if (i != focusBucket && !selectedIndices.contains(i) && table.buckets[i] != null) {
-                    selectedIndices.add(i);
+            for (int i = 0; i < table.buckets.length && selected.size() < safeLimit; i++) {
+                if (i != focusBucket && !selected.contains(i) && table.buckets[i] != null) {
+                    selected.add(i);
                 }
             }
         }
-        selectedIndices.sort(Integer::compareTo);
-        List<Map<String, Object>> bucketViews = new ArrayList<>(selectedIndices.size());
-        for (int idx : selectedIndices) {
+        selected.sort(Integer::compareTo);
+
+        List<Map<String, Object>> buckets = new ArrayList<>(selected.size());
+        for (int idx : selected) {
             List<Map<String, Object>> entries = new ArrayList<>();
-            Entry current = table.buckets[idx];
-            while (current != null) {
+            for (Entry current = table.buckets[idx]; current != null; current = current.next) {
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("sku", current.value.getSku());
                 item.put("name", current.value.getName());
@@ -158,14 +147,13 @@ public class hash_view {
                 item.put("stock", current.value.getStock());
                 item.put("hashValue", Long.toString(hash.computeHash(current.key)));
                 entries.add(item);
-                current = current.next;
             }
-            Map<String, Object> bView = new LinkedHashMap<>();
-            bView.put("index", idx);
-            bView.put("chainLength", entries.size());
-            bView.put("collision", entries.size() > 1);
-            bView.put("entries", entries);
-            bucketViews.add(bView);
+            Map<String, Object> view = new LinkedHashMap<>();
+            view.put("index", idx);
+            view.put("chainLength", entries.size());
+            view.put("collision", entries.size() > 1);
+            view.put("entries", entries);
+            buckets.add(view);
         }
 
         Map<String, Object> snapshot = new LinkedHashMap<>();
@@ -183,9 +171,88 @@ public class hash_view {
         snapshot.put("rehashCount", table.rehashCount);
         snapshot.put("lastRehash", table.lastRehash == null ? null : table.lastRehash.toMap());
         snapshot.put("focusBucket", focusBucket);
-        snapshot.put("buckets", bucketViews);
+        snapshot.put("buckets", buckets);
         return snapshot;
     }
 
-    static double round4(double v) { return Math.round(v * 10_000.0) / 10_000.0; }
+    static double round4(double value) {
+        return Math.round(value * 10_000.0) / 10_000.0;
+    }
+
+    // Kết quả tra cứu kèm số đo dùng để giải thích thuật toán.
+    public static final class LookupTrace {
+        public final String input;
+        public final String hashValue;
+        public final int bucketIndex;
+        public final int bucketSize;
+        public final int comparisons;
+        public final double elapsedMs;
+        public final String complexity;
+        public final boolean found;
+
+        public LookupTrace(String input, String hashValue, int bucketIndex, int bucketSize,
+                           int comparisons, double elapsedMs, boolean found) {
+            this.input = input;
+            this.hashValue = hashValue;
+            this.bucketIndex = bucketIndex;
+            this.bucketSize = bucketSize;
+            this.comparisons = comparisons;
+            this.elapsedMs = elapsedMs;
+            this.found = found;
+            this.complexity = "O(1) trung bình (O(n) xấu nhất)";
+        }
+
+        public Map<String, Object> toMap() {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("input", input);
+            map.put("hashValue", hashValue);
+            map.put("bucketIndex", bucketIndex);
+            map.put("bucketSize", bucketSize);
+            map.put("comparisons", comparisons);
+            map.put("elapsedMs", elapsedMs);
+            map.put("complexity", complexity);
+            map.put("found", found);
+            return map;
+        }
+    }
+
+    public static final class LookupResult {
+        public final product product;
+        public final LookupTrace trace;
+
+        public LookupResult(product product, LookupTrace trace) {
+            this.product = product;
+            this.trace = trace;
+        }
+    }
+
+    // Ghi lại mỗi lần băm lại để giải thích hệ số tải trước/sau.
+    public static final class RehashRecord {
+        public final int rehashIndex;
+        public final int oldCapacity;
+        public final int newCapacity;
+        public final int sizeAtRehash;
+        public final double loadFactorBefore;
+        public final double loadFactorAfter;
+
+        public RehashRecord(int rehashIndex, int oldCapacity, int newCapacity, int sizeAtRehash) {
+            this.rehashIndex = rehashIndex;
+            this.oldCapacity = oldCapacity;
+            this.newCapacity = newCapacity;
+            this.sizeAtRehash = sizeAtRehash;
+            this.loadFactorBefore = round4((double) sizeAtRehash / oldCapacity);
+            this.loadFactorAfter = round4((double) sizeAtRehash / newCapacity);
+        }
+
+        public Map<String, Object> toMap() {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("rehashIndex", rehashIndex);
+            map.put("oldCapacity", oldCapacity);
+            map.put("newCapacity", newCapacity);
+            map.put("sizeAtRehash", sizeAtRehash);
+            map.put("loadFactorBefore", loadFactorBefore);
+            map.put("loadFactorAfter", loadFactorAfter);
+            return map;
+        }
+    }
 }

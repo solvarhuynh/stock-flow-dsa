@@ -1,14 +1,17 @@
-package stockflow.members.m1;
+package stockflow.tests;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import stockflow.members.m1.hash;
+import stockflow.members.m1.hash_view;
+import stockflow.members.m1.products;
 import stockflow.shared.api_error;
 import stockflow.shared.data;
 import stockflow.shared.product;
 
-public class test {
+public class m1_test {
     private static final String TS = "2026-01-01T00:00:00";
 
     public static int runAll() throws Exception {
@@ -85,7 +88,7 @@ public class test {
         assertTrue(table.capacity() > 4, "capacity grew via rehash");
         assertTrue(table.getRehashCount() >= 4, "multiple rehashes occurred");
         assertTrue(table.loadFactor() <= 0.75, "load factor maintained <= 0.75");
-        hash.RehashRecord last = table.getLastRehash();
+        hash_view.RehashRecord last = table.getLastRehash();
         assertTrue(last != null && last.newCapacity > last.oldCapacity, "last rehash transition recorded");
         for (int i = 0; i < 100; i++) {
             assertTrue(table.get("RH-" + i) != null, "item intact after rehash: RH-" + i);

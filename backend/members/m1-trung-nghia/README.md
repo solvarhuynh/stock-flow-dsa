@@ -6,13 +6,13 @@ Phụ trách **R01, R02**: quản lý sản phẩm, lưu CSV và tra cứu SKU b
 
 ## Đọc file nào?
 
-Đọc theo thứ tự **demo → hash → products → test**.
+Đọc theo thứ tự **demo → hash → products**; mở `hash_view` khi cần giải thích dữ liệu hình minh họa.
 
 - [demo.java](demo.java): tra SKU, va chạm và băm lại trên bảng nhỏ.
-- [hash.java](hash.java): hàm băm, chuỗi liên kết, thêm/tìm/xóa, rehash; chứa cả kiểu kết quả tra cứu.
+- [hash.java](hash.java): hàm băm, chuỗi liên kết, thêm/tìm/xóa, rehash — phần thuật toán chính.
 - [products.java](products.java): kiểm tra dữ liệu, lọc sản phẩm; lớp `csv` cuối file đọc/ghi sản phẩm.
-- [hash_view.java](hash_view.java): số lần so sánh, thống kê bucket và dữ liệu hình minh họa.
-- [test.java](test.java): 6 kiểm thử, gồm 100.000 sản phẩm và CSV tiếng Việt có dấu phẩy/ngoặc kép.
+- [hash_view.java](hash_view.java): trace tra cứu, kiểu kết quả và thống kê/snapshot bucket.
+- [m1_test.java](../../tests/m1_test.java): 6 kiểm thử, gồm 100.000 sản phẩm và CSV tiếng Việt có dấu phẩy/ngoặc kép. Kiểm thử của cả nhóm nằm trong `backend/tests/`.
 
 Phối hợp: M1 phụ trách CRUD trong [actions.java](../../app/actions.java), tab quản lý/tra SKU ở [products.tsx](../../../frontend/src/routes/products.tsx) và tab Hash trong DSA Lab. **M2 nhận bộ kiểm tra chỉ mục và benchmark tìm kiếm**; M1 cần giải thích cơ chế Hash được đo.
 
@@ -23,7 +23,7 @@ Chạy tại thư mục gốc repository:
 ```powershell
 npm run demo -- m1
 npm run backend:build
-java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.members.m1.test
+java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.tests.m1_test
 ```
 
 Demo dùng bản sao dữ liệu mẫu trong RAM, in từng bước bằng tiếng Việt. Thêm `--json` khi cần dữ liệu thô. Kiểm thử riêng cần chạy build trước.

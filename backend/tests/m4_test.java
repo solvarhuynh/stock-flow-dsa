@@ -1,11 +1,13 @@
-package stockflow.members.m4;
+package stockflow.tests;
 
 import java.util.List;
 import java.util.Map;
+import stockflow.members.m4.alerts;
+import stockflow.members.m4.heap;
 import stockflow.shared.data;
 import stockflow.shared.product;
 
-public class test {
+public class m4_test {
     private static final String TS = "2026-01-01T00:00:00";
 
     public static int runAll() {
@@ -79,7 +81,7 @@ public class test {
         for (int i = 20; i >= 1; i--) {
             heap.insert(prod(String.format("P-%02d", i), i * 3, 10));
         }
-        List<product> top5 = heap.getTopK(5);
+        List<product> top5 = new alerts(heap).getTopLowestStock(5);
         assertEquals(5, top5.size(), "topK returns 5");
         assertEquals(20, heap.size(), "main heap size untouched after getTopK");
         assertTrue(heap.isValidMinHeap(), "main heap invariant untouched");
@@ -111,7 +113,7 @@ public class test {
         }
         assertEquals(5_000, heap.size(), "5000 items in heap");
         assertTrue(heap.isValidMinHeap(), "valid min heap on 5000 items");
-        List<product> top10 = heap.getTopK(10);
+        List<product> top10 = new alerts(heap).getTopLowestStock(10);
         for (int i = 1; i < top10.size(); i++) {
             assertTrue(top10.get(i - 1).getStock() <= top10.get(i).getStock(), "top10 ascending");
         }

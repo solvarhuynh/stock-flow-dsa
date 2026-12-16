@@ -6,17 +6,17 @@ import { Toaster as Sonner } from "sonner";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-white hover:bg-primary/90",
-        outline: "border-input bg-white text-foreground hover:border-primary hover:bg-accent",
+        default: "border-transparent bg-primary text-primary-foreground shadow-pill hover:bg-primary/90",
+        outline: "border-border bg-card text-foreground shadow-sm hover:border-primary/40 hover:bg-accent",
         ghost: "border-transparent hover:bg-accent hover:text-accent-foreground",
       },
       size: {
-        default: "h-10 px-4",
-        sm: "h-9 px-3 text-sm",
+        default: "h-10 px-5",
+        sm: "h-9 px-4 text-sm",
         icon: "h-10 w-10",
       },
     },
@@ -38,7 +38,7 @@ function Badge({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border border-border bg-white px-2 py-0.5 text-[11px] font-semibold text-foreground",
+        "inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-semibold text-foreground",
         className,
       )}
       {...props}
@@ -47,7 +47,7 @@ function Badge({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
 }
 
 const fieldClass =
-  "h-10 w-full rounded-md border border-input bg-white px-3 text-sm placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/15 disabled:opacity-50";
+  "h-10 w-full rounded-xl border border-input bg-card px-3.5 text-sm placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/15 focus-visible:outline-none disabled:opacity-50";
 
 function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(fieldClass, className)} {...props} />;
@@ -82,7 +82,7 @@ function Checkbox({ checked = false, className, onCheckedChange, ...props }: Che
 }
 
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("animate-pulse rounded-md bg-primary/10", className)} {...props} />;
+  return <div className={cn("animate-pulse rounded-xl bg-muted", className)} {...props} />;
 }
 
 function Toaster(props: React.ComponentProps<typeof Sonner>) {
@@ -109,7 +109,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead className={cn("bg-background [&_tr]:border-b", className)} {...props} />;
+  return <thead className={cn("bg-muted/40 [&_tr]:border-b", className)} {...props} />;
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {

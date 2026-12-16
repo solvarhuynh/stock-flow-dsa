@@ -49,7 +49,7 @@ public class demo {
         if (lookupSku.isEmpty() && !loaded.isEmpty()) {
             lookupSku = loaded.get(0).getSku();
         }
-        hash.LookupResult lookup = table.getWithTrace(lookupSku);
+        hash_view.LookupResult lookup = table.getWithTrace(lookupSku);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("member", "M1 - Huỳnh Trung Nghĩa (24133903)");
         result.put("role", "Sản phẩm, bảng băm và tra cứu SKU");

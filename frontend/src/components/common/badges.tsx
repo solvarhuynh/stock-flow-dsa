@@ -29,7 +29,7 @@ export function StockStatusBadge({ status }: { status: StockStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
         cls,
       )}
     >
@@ -45,7 +45,7 @@ export function TransactionTypeBadge({ type }: { type: TransactionType }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
         isIn
           ? "border-emerald-200 bg-emerald-50 text-emerald-700"
           : "border-primary/20 bg-primary/10 text-primary",
@@ -62,7 +62,7 @@ export function TransactionStatusBadge({ status }: { status: TransactionStatus }
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
         isUndone
           ? "border-slate-300 bg-slate-100 text-slate-600 line-through"
           : "border-emerald-200 bg-emerald-50 text-emerald-700",

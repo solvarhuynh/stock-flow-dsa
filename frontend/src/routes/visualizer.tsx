@@ -782,7 +782,7 @@ function HeapTab() {
           <div>
             <h3 className="text-sm font-semibold">Top K sản phẩm tồn kho thấp nhất (không phá hủy Heap)</h3>
             <p className="text-sm text-muted-foreground">
-              Gọi <code className="font-mono">heap.getTopK(k)</code> bằng heap phụ $O(k \log k)$.
+              Gọi <code className="font-mono">alerts.getTopLowestStock(k)</code> bằng heap phụ $O(k \log k)$.
             </p>
           </div>
           <Select value={topK} onValueChange={setTopK}>

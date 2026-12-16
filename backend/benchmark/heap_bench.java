@@ -2,6 +2,7 @@ package stockflow.benchmark;
 
 import java.util.List;
 import java.util.Map;
+import stockflow.members.m4.alerts;
 import stockflow.members.m4.heap;
 import stockflow.shared.product;
 
@@ -63,7 +64,7 @@ public class heap_bench {
         long checksum = 0;
         if (warmup) {
             for (int w = 0; w < 3; w++) {
-                checksum += heap.getTopK(k).size();
+                checksum += new alerts(heap).getTopLowestStock(k).size();
                 checksum += baseline.sortAndTakeTopK(dataset, k).size();
             }
         }
@@ -72,7 +73,7 @@ public class heap_bench {
         double[] baseSamples = new double[iterations];
         for (int it = 0; it < iterations; it++) {
             long s1 = System.nanoTime();
-            List<product> r1 = heap.getTopK(k);
+            List<product> r1 = new alerts(heap).getTopLowestStock(k);
             long e1 = System.nanoTime();
             checksum += r1.size();
             dsaSamples[it] = (e1 - s1) / 1_000_000.0;

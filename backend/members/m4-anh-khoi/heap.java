@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Map;
 import stockflow.shared.product;
 
-// Min Heap theo (tồn kho, SKU); cập nhật vị trí qua bảng chỉ số tự viết.
+// Min Heap trên mảng theo khóa (tồn kho, SKU): peek O(1), insert/update/remove O(log n).
+// heap_index (bảng băm phụ) lưu SKU -> vị trí để không phải duyệt mảng khi cập nhật hoặc xóa.
 public class heap {
     static final int INITIAL_CAPACITY = 16;
     product[] heap;
@@ -25,12 +26,10 @@ public class heap {
         this.indexMap = new heap_index(cap * 2);
     }
 
+    // So sánh khóa ghép: tồn kho trước, cùng tồn kho thì so SKU để thứ tự xác định.
     static int compareProducts(product a, product b) {
         int stockCmp = Integer.compare(a.getStock(), b.getStock());
-        if (stockCmp != 0) {
-            return stockCmp;
-        }
-        return a.getSku().compareTo(b.getSku());
+        return stockCmp != 0 ? stockCmp : a.getSku().compareTo(b.getSku());
     }
 
     public int size() { return size; }
@@ -44,6 +43,7 @@ public class heap {
 
     public product peek() { return size == 0 ? null : heap[0]; }
 
+    // Đã có SKU trong Heap thì cập nhật tại chỗ (siftUp + siftDown), ngược lại chèn cuối rồi vun lên.
     public void insert(product product) {
         if (product == null) {
             throw new IllegalArgumentException("Sản phẩm không được null.");
@@ -63,13 +63,13 @@ public class heap {
         size++;
     }
 
+    // Lấy gốc, đưa phần tử cuối lên gốc rồi vun xuống.
     public product extractMin() {
         if (size == 0) {
             return null;
         }
         product min = heap[0];
-        String minKey = normalizeKey(min.getSku());
-        indexMap.remove(minKey);
+        indexMap.remove(normalizeKey(min.getSku()));
         size--;
         if (size > 0) {
             product last = heap[size];
@@ -129,18 +129,19 @@ public class heap {
         return true;
     }
 
+    // Vun lên: đổi chỗ với cha khi nhỏ hơn cha.
     void siftUp(int idx) {
         while (idx > 0) {
             int parent = (idx - 1) / 2;
-            if (compareProducts(heap[idx], heap[parent]) < 0) {
-                swap(idx, parent);
-                idx = parent;
-            } else {
-                break;
+            if (compareProducts(heap[idx], heap[parent]) >= 0) {
+                return;
             }
+            swap(idx, parent);
+            idx = parent;
         }
     }
 
+    // Vun xuống: đổi chỗ với con nhỏ hơn trong hai con.
     void siftDown(int idx) {
         while (true) {
             int left = idx * 2 + 1;
@@ -153,13 +154,14 @@ public class heap {
                 smallest = right;
             }
             if (smallest == idx) {
-                break;
+                return;
             }
             swap(idx, smallest);
             idx = smallest;
         }
     }
 
+    // Đổi chỗ đồng thời cập nhật vị trí mới trong bảng chỉ số.
     void swap(int i, int j) {
         product temp = heap[i];
         heap[i] = heap[j];
@@ -169,84 +171,14 @@ public class heap {
     }
 
     void ensureCapacity(int minCapacity) {
-        if (minCapacity <= heap.length) {
-            return;
+        if (minCapacity > heap.length) {
+            heap = Arrays.copyOf(heap, Math.max(heap.length * 2, minCapacity));
         }
-        int newCap = Math.max(heap.length * 2, minCapacity);
-        heap = Arrays.copyOf(heap, newCap);
     }
 
     static String normalizeKey(String sku) { return sku.trim().toUpperCase(); }
 
-    public List<product> getTopK(int k) {
-        int limit = Math.min(Math.max(0, k), size);
-        List<product> result = new ArrayList<>(limit);
-        if (limit == 0) {
-            return result;
-        }
-        // Auxiliary min-heap of indices into the main heap (at most 2*k + 1 elements)
-        int[] aux = new int[limit * 2 + 2];
-        int auxSize = 0;
-        aux[auxSize++] = 0; // start from root
-        while (auxSize > 0 && result.size() < limit) {
-            int bestMainIdx = aux[0];
-            auxSize--;
-            if (auxSize > 0) {
-                aux[0] = aux[auxSize];
-                auxSiftDown(aux, auxSize, 0);
-            }
-            result.add(heap[bestMainIdx]);
-            int left = bestMainIdx * 2 + 1;
-            int right = bestMainIdx * 2 + 2;
-            if (left < size) {
-                aux[auxSize] = left;
-                auxSiftUp(aux, auxSize);
-                auxSize++;
-            }
-            if (right < size) {
-                aux[auxSize] = right;
-                auxSiftUp(aux, auxSize);
-                auxSize++;
-            }
-        }
-        return result;
-    }
-
-    private void auxSiftUp(int[] aux, int idx) {
-        while (idx > 0) {
-            int parent = (idx - 1) / 2;
-            if (compareProducts(heap[aux[idx]], heap[aux[parent]]) < 0) {
-                int tmp = aux[idx];
-                aux[idx] = aux[parent];
-                aux[parent] = tmp;
-                idx = parent;
-            } else {
-                break;
-            }
-        }
-    }
-
-    private void auxSiftDown(int[] aux, int auxSize, int idx) {
-        while (true) {
-            int left = idx * 2 + 1;
-            int right = idx * 2 + 2;
-            int smallest = idx;
-            if (left < auxSize && compareProducts(heap[aux[left]], heap[aux[smallest]]) < 0) {
-                smallest = left;
-            }
-            if (right < auxSize && compareProducts(heap[aux[right]], heap[aux[smallest]]) < 0) {
-                smallest = right;
-            }
-            if (smallest == idx) {
-                break;
-            }
-            int tmp = aux[idx];
-            aux[idx] = aux[smallest];
-            aux[smallest] = tmp;
-            idx = smallest;
-        }
-    }
-
+    // Kiểm tra cả hai bất biến: cha <= con và bảng chỉ số trỏ đúng vị trí.
     public boolean isValidMinHeap() {
         if (indexMap.size() != size) {
             return false;
@@ -267,6 +199,7 @@ public class heap {
         return true;
     }
 
+    // Dữ liệu cho cây Heap SVG ở DSA Lab (duyệt mảng theo chỉ số 0..maxNodes-1).
     public Map<String, Object> getSnapshot(int maxNodes) {
         int limit = Math.min(Math.max(1, maxNodes), size);
         List<Map<String, Object>> nodes = new ArrayList<>(limit);

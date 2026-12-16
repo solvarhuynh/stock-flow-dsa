@@ -1,4 +1,4 @@
-package stockflow.members.m2;
+package stockflow.benchmark;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -9,7 +9,7 @@ import stockflow.members.m1.hash;
 import stockflow.shared.data;
 import stockflow.shared.product;
 
-import static stockflow.members.m2.hash_bench.*;
+import static stockflow.benchmark.hash_bench.*;
 
 // Thí nghiệm hệ số tải và các họ khóa va chạm djb2.
 public class search_cases {

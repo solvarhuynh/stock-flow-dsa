@@ -50,29 +50,33 @@ function SidebarContent({
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-background text-sidebar-foreground">
-      <div className={cn("flex h-20 shrink-0 items-center border-b border-sidebar-border px-5", collapsed && "justify-center px-2")}>
+    <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-sidebar-border bg-card/85 text-sidebar-foreground shadow-card backdrop-blur-xl">
+      <div className={cn("flex h-[76px] shrink-0 items-center px-4", collapsed && "justify-center px-2")}>
         {collapsed ? (
-          <div className="mx-auto grid h-12 w-12 place-items-center">
+          <div className="mx-auto grid h-11 w-11 place-items-center">
             <UniversityLogo compact />
           </div>
         ) : (
           <div className="flex items-center gap-3">
             <UniversityLogo compact />
             <div className="min-w-0">
-              <p className="truncate text-lg font-semibold tracking-tight text-foreground">
+              <p className="truncate text-base font-semibold tracking-tight text-foreground">
                 StockFlow
               </p>
-              <p className="text-xs text-muted-foreground">Quản lý kho hàng</p>
+              <p className="text-[11px] text-muted-foreground">Quản lý kho hàng</p>
             </div>
           </div>
         )}
       </div>
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-2" aria-label="Menu chính">
+      <nav className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-2" aria-label="Menu chính">
         {NAV_GROUPS.map((group) => (
           <section key={group.label} aria-label={group.label} className="sidebar-group">
-            {!collapsed ? <h2 className="mb-2 px-3 text-xs font-semibold text-muted-foreground">{group.label}</h2> : null}
+            {!collapsed ? (
+              <h2 className="mb-2 px-3 text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                {group.label}
+              </h2>
+            ) : null}
             <div className="space-y-1">
               {group.items.map((item) => (
                 <Link
@@ -82,11 +86,11 @@ function SidebarContent({
                   aria-current={isActive(item.to) ? "page" : undefined}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    "sidebar-link relative flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                    "flex min-h-10 items-center gap-3 rounded-full px-3.5 py-2 text-[13px] transition-all outline-none select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                     collapsed && "justify-center px-1.5",
                     isActive(item.to)
-                      ? "bg-accent font-semibold text-primary"
-                      : "font-medium text-sidebar-foreground hover:bg-muted hover:text-foreground",
+                      ? "bg-primary font-semibold text-primary-foreground shadow-pill"
+                      : "font-medium text-sidebar-foreground hover:bg-muted/80 hover:text-foreground",
                   )}
                 >
                   <span className="grid size-5 shrink-0 place-items-center">
@@ -100,9 +104,11 @@ function SidebarContent({
         ))}
       </nav>
       {!collapsed ? (
-        <div className="shrink-0 border-t border-sidebar-border px-6 py-4 text-xs leading-relaxed text-muted-foreground">
-          <p className="font-semibold text-sidebar-foreground">HCMUTE · DASA230179</p>
-          <p className="mt-1">GVHD: Lê Quang Thái</p>
+        <div className="shrink-0 px-3 pb-3">
+          <div className="rounded-2xl bg-muted/70 px-3.5 py-3 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="font-semibold text-sidebar-foreground">HCMUTE · DASA230179</p>
+            <p className="mt-0.5">GVHD: Lê Quang Thái</p>
+          </div>
         </div>
       ) : null}
     </div>
@@ -138,26 +144,26 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-clip bg-background">
+    <div className="flex min-h-screen w-full overflow-x-clip">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
       >
         Bỏ qua tới nội dung chính
       </a>
 
       <aside
         className={cn(
-          "print:hidden sticky top-0 z-40 hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-background lg:block",
-          collapsed ? "w-18" : "w-60",
+          "print:hidden sticky top-0 z-40 hidden h-screen shrink-0 py-4 pl-4 lg:block",
+          collapsed ? "w-[92px]" : "w-[276px]",
         )}
       >
         <SidebarContent collapsed={collapsed} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="print:hidden sticky top-0 z-30 min-h-16 border-b border-border bg-card">
-          <div className="flex min-h-16 items-center gap-3 px-4 lg:px-7">
+        <header className="print:hidden sticky top-0 z-30 border-b border-border/60 bg-background/75 backdrop-blur-xl">
+          <div className="flex min-h-16 items-center gap-3 px-4 lg:px-8">
             <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Mở menu">
@@ -193,18 +199,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               <TooltipContent>{collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"}</TooltipContent>
             </Tooltip>
 
-            <span className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">
-              StockFlow <span className="px-2 text-slate-300">/</span>
-              <strong className="font-semibold text-foreground">{NAV_ITEMS.find((item) => item.to === pathname)?.label ?? "StockFlow"}</strong>
+            <span className="hidden min-w-0 truncate text-sm font-semibold text-foreground md:block">
+              {NAV_ITEMS.find((item) => item.to === pathname)?.label ?? "StockFlow"}
             </span>
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="ml-auto hidden h-9 w-full max-w-[340px] items-center gap-2 rounded-md border border-input bg-white px-3 text-left text-sm text-slate-500 transition-colors hover:border-primary/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/15 focus-visible:outline-none sm:flex"
+              className="ml-auto hidden h-10 w-full max-w-[320px] items-center gap-2 rounded-full border border-border bg-card px-4 text-left text-sm text-muted-foreground shadow-sm transition-colors hover:border-primary/40 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/15 focus-visible:outline-none sm:flex"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden />
-              <span className="truncate">Tra cứu nhanh SKU…</span>
-              <kbd className="ml-auto rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+              <span className="truncate">Tra cứu SKU…</span>
+              <kbd className="ml-auto rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                 Ctrl K
               </kbd>
             </button>
@@ -222,7 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button
               variant={defense.enabled ? "default" : "outline"}
               size="sm"
-              className="shrink-0 gap-1.5"
+              className="shrink-0 gap-1.5 rounded-full"
               onClick={defense.toggle}
               aria-pressed={defense.enabled}
               aria-label="Chế độ bảo vệ"
@@ -301,14 +306,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1600px] flex-1 px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-7 lg:pb-10"
+          className="mx-auto w-full max-w-[1500px] flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-7 lg:pb-10"
         >
           {children}
         </main>
       </div>
 
       <nav
-        className="print:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white px-2 pt-1 pb-[calc(.35rem+env(safe-area-inset-bottom))] md:hidden"
+        className="print:hidden fixed inset-x-3 bottom-[calc(.6rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-4 rounded-full border border-border bg-card/95 px-1.5 py-1.5 shadow-pop backdrop-blur-xl md:hidden"
         aria-label="Menu nhanh"
       >
         {MOBILE_NAV.map((item) => {
@@ -319,8 +324,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               to={item.to}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center gap-0.5 border-t-2 border-transparent px-1 py-1.5 text-[10px] font-medium transition-colors",
-                active ? "border-primary font-semibold text-primary" : "text-slate-500",
+                "flex flex-col items-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-medium transition-colors",
+                active ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground",
               )}
             >
               <item.icon className="h-5 w-5" aria-hidden />

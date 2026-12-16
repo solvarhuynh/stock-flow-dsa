@@ -1,12 +1,12 @@
 package stockflow.members.m2;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import stockflow.shared.product;
 
-// AVL theo khóa (giá, SKU): chèn, xóa và 4 trường hợp cân bằng.
+// Cây AVL với khóa ghép (giá, SKU): chèn/xóa O(log n), tìm khoảng O(log n + k).
+// Khóa ghép giúp nhiều sản phẩm trùng giá vẫn có vị trí riêng và thứ tự xác định.
 public class avl {
     public static final class Node {
         product product;
@@ -50,10 +50,7 @@ public class avl {
 
     static int compareKeys(long priceA, String skuA, long priceB, String skuB) {
         int priceCmp = Long.compare(priceA, priceB);
-        if (priceCmp != 0) {
-            return priceCmp;
-        }
-        return skuA.compareTo(skuB);
+        return priceCmp != 0 ? priceCmp : skuA.compareTo(skuB);
     }
 
     static int height(Node node) { return node == null ? 0 : node.height; }
@@ -62,58 +59,54 @@ public class avl {
         node.height = 1 + Math.max(height(node.left), height(node.right));
     }
 
-    static int balanceFactor(Node node) { return node == null ? 0 : height(node.left) - height(node.right); }
+    static int balanceFactor(Node node) {
+        return node == null ? 0 : height(node.left) - height(node.right);
+    }
 
+    // Xoay phải quanh y (dùng cho LL và LR), trả về gốc mới x.
     Node rotateRight(Node y) {
         Node x = y.left;
-        Node t2 = x.right;
+        Node middle = x.right;
         x.right = y;
-        y.left = t2;
+        y.left = middle;
         updateHeight(y);
         updateHeight(x);
         return x;
     }
 
+    // Xoay trái quanh x (dùng cho RR và RL), trả về gốc mới y.
     Node rotateLeft(Node x) {
         Node y = x.right;
-        Node t2 = y.left;
+        Node middle = y.left;
         y.left = x;
-        x.right = t2;
+        x.right = middle;
         updateHeight(x);
         updateHeight(y);
         return y;
     }
 
+    // 4 trường hợp mất cân bằng: LL, LR, RR, RL — mỗi phép xoay được đếm để báo cáo.
     Node rebalance(Node node) {
         updateHeight(node);
         int balance = balanceFactor(node);
-
-        // Left-heavy
         if (balance > 1) {
             if (balanceFactor(node.left) < 0) {
-                // Left-Right (LR) case
                 lrRotations++;
                 node.left = rotateLeft(node.left);
                 return rotateRight(node);
             }
-            // Left-Left (LL) case
             llRotations++;
             return rotateRight(node);
         }
-
-        // Right-heavy
         if (balance < -1) {
             if (balanceFactor(node.right) > 0) {
-                // Right-Left (RL) case
                 rlRotations++;
                 node.right = rotateRight(node.right);
                 return rotateLeft(node);
             }
-            // Right-Right (RR) case
             rrRotations++;
             return rotateLeft(node);
         }
-
         return node;
     }
 
@@ -135,7 +128,7 @@ public class avl {
         } else if (cmp > 0) {
             node.right = insertNode(node.right, product);
         } else {
-            // Same composite key (price, sku): update reference without duplicating
+            // Trùng đúng khóa (giá, SKU): cập nhật tham chiếu, không tạo nút trùng.
             node.product = product;
             return node;
         }
@@ -148,6 +141,7 @@ public class avl {
         return size < before;
     }
 
+    // Xóa nút: 0 hoặc 1 con thì thay bằng con; 2 con thì thế bằng nút nhỏ nhất bên phải.
     Node deleteNode(Node node, long price, String sku) {
         if (node == null) {
             return null;
@@ -157,11 +151,10 @@ public class avl {
             node.left = deleteNode(node.left, price, sku);
         } else if (cmp > 0) {
             node.right = deleteNode(node.right, price, sku);
+        } else if (node.left == null || node.right == null) {
+            size--;
+            return node.left != null ? node.left : node.right;
         } else {
-            if (node.left == null || node.right == null) {
-                size--;
-                return (node.left != null) ? node.left : node.right;
-            }
             Node successor = minNode(node.right);
             node.product = successor.product;
             node.keyPrice = successor.keyPrice;
@@ -172,19 +165,19 @@ public class avl {
     }
 
     Node minNode(Node node) {
-        Node curr = node;
-        while (curr.left != null) {
-            curr = curr.left;
+        Node current = node;
+        while (current.left != null) {
+            current = current.left;
         }
-        return curr;
+        return current;
     }
 
+    // Đổi giá = xóa khóa cũ rồi chèn khóa mới; không được sửa giá khi nút còn trong cây.
     public void updatePrice(product product, long oldPrice, long newPrice) {
         delete(oldPrice, product.getSku());
         product.setPrice(newPrice);
         insert(product);
     }
-
 
     public static final class RangeSearchResult {
         public final List<product> products;
@@ -206,32 +199,26 @@ public class avl {
         }
         long startNs = System.nanoTime();
         List<product> results = new ArrayList<>();
-        int[] visited = new int[] {0};
-        rangeSearchRecursive(root, minPrice, maxPrice, results, visited);
+        int[] visited = {0};
+        collectRange(root, minPrice, maxPrice, results, visited);
         double elapsedMs = (System.nanoTime() - startNs) / 1_000_000.0;
-        return new RangeSearchResult(
-                results,
-                visited[0],
-                size,
-                Math.round(elapsedMs * 10000.0) / 10000.0);
+        return new RangeSearchResult(results, visited[0], size, Math.round(elapsedMs * 10_000.0) / 10_000.0);
     }
 
-    private void rangeSearchRecursive(
-            Node node, long minPrice, long maxPrice, List<product> out, int[] visited) {
+    // Duyệt trái - gốc - phải và chỉ đi vào nhánh còn khả năng chứa giá trong khoảng.
+    private void collectRange(Node node, long minPrice, long maxPrice, List<product> out, int[] visited) {
         if (node == null) {
             return;
         }
         visited[0]++;
-        // Only explore left subtree if there could be prices >= minPrice
         if (node.keyPrice >= minPrice) {
-            rangeSearchRecursive(node.left, minPrice, maxPrice, out, visited);
+            collectRange(node.left, minPrice, maxPrice, out, visited);
         }
         if (node.keyPrice >= minPrice && node.keyPrice <= maxPrice) {
             out.add(node.product);
         }
-        // Only explore right subtree if there could be prices <= maxPrice
         if (node.keyPrice <= maxPrice) {
-            rangeSearchRecursive(node.right, minPrice, maxPrice, out, visited);
+            collectRange(node.right, minPrice, maxPrice, out, visited);
         }
     }
 
@@ -250,76 +237,11 @@ public class avl {
         inOrderRecursive(node.right, out);
     }
 
-    public boolean isValidAvl() { return checkAvl(root, null, null); }
+    // Kiểm tra thứ tự BST, chiều cao lưu đúng và |hệ số cân bằng| <= 1 (nằm ở check.java).
+    public boolean isValidAvl() { return check.isValidAvl(this); }
 
-    private boolean checkAvl(Node node, Node minBound, Node maxBound) {
-        if (node == null) {
-            return true;
-        }
-        if (minBound != null && compareKeys(node.keyPrice, node.keySku, minBound.keyPrice, minBound.keySku) <= 0) {
-            return false;
-        }
-        if (maxBound != null && compareKeys(node.keyPrice, node.keySku, maxBound.keyPrice, maxBound.keySku) >= 0) {
-            return false;
-        }
-        int expectedHeight = 1 + Math.max(height(node.left), height(node.right));
-        if (node.height != expectedHeight) {
-            return false;
-        }
-        if (Math.abs(balanceFactor(node)) > 1) {
-            return false;
-        }
-        return checkAvl(node.left, minBound, node) && checkAvl(node.right, node, maxBound);
-    }
-
+    // Dữ liệu cho cây SVG ở DSA Lab; phần dựng hình nằm ở avl_view để file này chỉ còn thuật toán.
     public Map<String, Object> getSnapshot(int maxDepth, Long minPrice, Long maxPrice) {
-        int safeDepth = Math.max(1, Math.min(maxDepth, 5));
-        List<Map<String, Object>> nodes = new ArrayList<>();
-        collectSnapshot(root, null, "root", 0, 0, safeDepth, minPrice, maxPrice, nodes);
-        Map<String, Object> snapshot = new LinkedHashMap<>();
-        snapshot.put("size", size);
-        snapshot.put("height", getHeight());
-        snapshot.put("isBalanced", isValidAvl());
-        snapshot.put("rotations", Map.of(
-                "LL", llRotations,
-                "RR", rrRotations,
-                "LR", lrRotations,
-                "RL", rlRotations));
-        snapshot.put("maxDepthShown", safeDepth);
-        snapshot.put("nodes", nodes);
-        return snapshot;
-    }
-
-    private void collectSnapshot(
-            Node node,
-            String parentId,
-            String side,
-            int depth,
-            int positionInLevel,
-            int maxDepth,
-            Long minPrice,
-            Long maxPrice,
-            List<Map<String, Object>> out) {
-        if (node == null || depth >= maxDepth) {
-            return;
-        }
-        String id = depth + "-" + positionInLevel;
-        boolean inRange = minPrice != null && maxPrice != null
-                && node.keyPrice >= minPrice && node.keyPrice <= maxPrice;
-        Map<String, Object> entry = new LinkedHashMap<>();
-        entry.put("id", id);
-        entry.put("parentId", parentId);
-        entry.put("side", side);
-        entry.put("depth", depth);
-        entry.put("position", positionInLevel);
-        entry.put("sku", node.keySku);
-        entry.put("name", node.product.getName());
-        entry.put("price", node.keyPrice);
-        entry.put("height", node.height);
-        entry.put("balanceFactor", balanceFactor(node));
-        entry.put("inRange", inRange);
-        out.add(entry);
-        collectSnapshot(node.left, id, "left", depth + 1, positionInLevel * 2, maxDepth, minPrice, maxPrice, out);
-        collectSnapshot(node.right, id, "right", depth + 1, positionInLevel * 2 + 1, maxDepth, minPrice, maxPrice, out);
+        return new avl_view(this).getSnapshot(maxDepth, minPrice, maxPrice);
     }
 }

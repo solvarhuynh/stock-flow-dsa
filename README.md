@@ -85,7 +85,7 @@ stockflow-dsa/
 
 Mỗi thư mục thành viên có README riêng giải thích thuật toán, độ phức tạp và cách chạy. Mã Java giữ package `stockflow.*`, biên dịch ra `backend/build/classes`.
 
-Tên file Java viết thường, ngắn theo chức năng: `demo.java`, `test.java`, `hash.java`, `avl.java`, `stack.java`, `heap.java`. Ưu tiên ít file theo chức năng; file thuật toán có thể khoảng 200–350 dòng. Mỗi module có 5–6 file Java, gồm cả demo/test. Khi học để báo cáo, đọc `demo.java` → file thuật toán của thành viên → `test.java`; README từng thành viên chỉ rõ các file hỗ trợ truy vấn, trực quan hóa và đo hiệu năng. Bốn file cùng tên `demo.java` thuộc bốn package khác nhau nên chạy riêng qua `npm run demo -- m1` đến `m4`.
+Tên file Java viết thường, ngắn theo chức năng: `demo.java`, `hash.java`, `avl.java`, `stack.java`, `heap.java`. Ưu tiên ít file theo chức năng; file thuật toán có thể khoảng 200–350 dòng. Mỗi module có 4 file Java, gồm file thuật toán, file hỗ trợ truy vấn/trực quan hóa và `demo.java`; kiểm thử nằm riêng ở `backend/tests/m1_test.java` đến `m4_test.java`, đo hiệu năng ở `backend/benchmark/`. Khi học để báo cáo, đọc `demo.java` → file thuật toán của thành viên → `mX_test.java`; README từng thành viên chỉ rõ các file hỗ trợ truy vấn, trực quan hóa và đo hiệu năng. Bốn file cùng tên `demo.java` thuộc bốn package khác nhau nên chạy riêng qua `npm run demo -- m1` đến `m4`.
 
 ## Các lệnh thường dùng
 

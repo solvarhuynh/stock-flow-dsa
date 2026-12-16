@@ -6,13 +6,13 @@ Phụ trách **R06**, máy chủ HTTP và trang tổng quan. Tích hợp theo ch
 
 ## Đọc file nào?
 
-Đọc **demo → heap → heap_index → alerts → test**.
+Đọc **demo → heap → heap_index → alerts**.
 
 - [demo.java](demo.java): 7 sản phẩm, Top 5 tồn thấp và cảnh báo theo ngưỡng.
-- [heap.java](heap.java): Heap mảng theo `(tồn kho, SKU)`, thêm/xóa/cập nhật, Top K không phá hủy và dữ liệu hình minh họa.
+- [heap.java](heap.java): Heap mảng theo `(tồn kho, SKU)`, thêm/xóa/cập nhật, kiểm tra bất biến và snapshot.
 - [heap_index.java](heap_index.java): bảng băm tự viết lưu `SKU → vị trí`, giúp tìm chỗ cập nhật/xóa trong Heap.
-- [alerts.java](alerts.java): phân biệt Top K tồn thấp và ngưỡng `reorderLevel` từng sản phẩm.
-- [test.java](test.java): 6 kiểm thử về thứ tự Heap, cập nhật, xóa, Top K, cảnh báo và dữ liệu lớn.
+- [alerts.java](alerts.java): Top K không phá Heap (Heap phụ chứa chỉ số) và ngưỡng `reorderLevel` từng sản phẩm.
+- [m4_test.java](../../tests/m4_test.java): 6 kiểm thử về thứ tự Heap, cập nhật, xóa, Top K, cảnh báo và dữ liệu lớn.
 
 Phối hợp: M4 phụ trách [server.java](../../app/server.java), khởi tạo/khóa trong [inventory.java](../../app/inventory.java), trang [tổng quan](../../../frontend/src/routes/index.tsx), [cảnh báo](../../../frontend/src/routes/alerts.tsx) và tab Heap. Các phần tích hợp khác được chia theo nghiệp vụ.
 
@@ -23,7 +23,7 @@ Chạy tại thư mục gốc repository:
 ```powershell
 npm run demo -- m4
 npm run backend:build
-java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.members.m4.test
+java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.tests.m4_test
 npm run check:bridge
 ```
 
@@ -36,7 +36,7 @@ Demo chạy trên 7 sản phẩm trong RAM; `check:bridge` kiểm tra API thật
 3. **Phân biệt cảnh báo (30 giây):** **HP-04 tồn 4, ngưỡng 3** lọt Top K nhưng không cảnh báo; **HP-05 tồn 12, ngưỡng 20** vẫn cảnh báo. Hai danh sách trả lời hai câu hỏi khác nhau.
 4. **Tích hợp (30 giây):** trên web, xuất hàng một SKU rồi xem lại vị trí Heap/cảnh báo. M3 xử lý giao dịch, hệ thống gọi Heap cập nhật tồn dưới cùng khóa ghi.
 
-Khi mở code, tập trung **`siftUp`, `siftDown`, `update`, `getTopK`**; chỉ `indexMap` khi giải thích vì sao cập nhật được nhanh.
+Khi mở code, tập trung **`siftUp`, `siftDown`, `update`, `getTopLowestStock`**; chỉ `indexMap` khi giải thích vì sao cập nhật được nhanh, và `alerts` khi giải thích Top K.
 
 ## Cần trả lời được
 

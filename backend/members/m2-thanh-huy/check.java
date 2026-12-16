@@ -160,4 +160,26 @@ public class check {
 
         return new ConsistencyReport(hashSize, avlSize, heapSize, avlValid, heapValid, issues);
     }
+
+    // Kiểm tra cây AVL: đúng thứ tự (giá, SKU), chiều cao lưu đúng và |cân bằng| <= 1.
+    static boolean isValidAvl(avl tree) { return checkAvl(tree.root, null, null); }
+
+    private static boolean checkAvl(avl.Node node, avl.Node minBound, avl.Node maxBound) {
+        if (node == null) {
+            return true;
+        }
+        if (minBound != null && avl.compareKeys(node.keyPrice, node.keySku, minBound.keyPrice, minBound.keySku) <= 0) {
+            return false;
+        }
+        if (maxBound != null && avl.compareKeys(node.keyPrice, node.keySku, maxBound.keyPrice, maxBound.keySku) >= 0) {
+            return false;
+        }
+        if (node.height != 1 + Math.max(avl.height(node.left), avl.height(node.right))) {
+            return false;
+        }
+        if (Math.abs(avl.balanceFactor(node)) > 1) {
+            return false;
+        }
+        return checkAvl(node.left, minBound, node) && checkAvl(node.right, node, maxBound);
+    }
 }

@@ -1,10 +1,12 @@
-package stockflow.members.m2;
+package stockflow.tests;
 
 import java.util.List;
+import stockflow.members.m2.avl;
+import stockflow.members.m2.check;
 import stockflow.shared.data;
 import stockflow.shared.product;
 
-public class test {
+public class m2_test {
     private static final String TS = "2026-01-01T00:00:00";
 
     public static int runAll() {

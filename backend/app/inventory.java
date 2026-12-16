@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import stockflow.benchmark.bench;
 import stockflow.members.m1.hash;
+import stockflow.members.m1.hash_view;
 import stockflow.members.m1.products;
 import stockflow.members.m2.avl;
 import stockflow.members.m2.check;
@@ -196,7 +197,7 @@ public final class inventory {
     public Map<String, Object> lookupProduct(Map<String, Object> payload) {
         return read(() -> {
             String sku = json.requireString(payload, "sku");
-            hash.LookupResult res = productService.lookupWithTrace(sku);
+            hash_view.LookupResult res = productService.lookupWithTrace(sku);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("product", res.product == null ? null : res.product.toMap());
             out.put("trace", res.trace.toMap());

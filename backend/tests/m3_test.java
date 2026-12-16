@@ -1,25 +1,29 @@
-package stockflow.members.m3;
+package stockflow.tests;
 
 import java.util.List;
 import java.util.Map;
+import stockflow.members.m3.demo;
+import stockflow.members.m3.revenue;
+import stockflow.members.m3.stack;
+import stockflow.members.m3.transactions;
 import stockflow.shared.api_error;
 import stockflow.shared.product;
 import stockflow.shared.transaction;
 import stockflow.shared.transaction_status;
 import stockflow.shared.transaction_type;
 
-public class test {
+public class m3_test {
     private static final String TS = "2026-03-10T10:00:00";
 
     public static int runAll() {
         int passed = 0;
-        runCase("Stack LIFO: push, peek, pop và trạng thái rỗng", test::testStackPushPopPeek); passed++;
-        runCase("Nhập / xuất: tồn kho, giá trị và số giao dịch", test::testStockInAndStockOut); passed++;
-        runCase("Xuất vượt tồn: từ chối 409, giữ nguyên tồn và lịch sử", test::testStockOutExceedsStockRejected); passed++;
-        runCase("Undo xuất rồi nhập: khôi phục tồn, giữ lịch sử", test::testUndoInAndUndoOut); passed++;
-        runCase("Undo không hợp lệ: Stack rỗng hoặc sản phẩm đã xóa", test::testUndoEmptyStackAndDeletedProduct); passed++;
-        runCase("Doanh thu: giá lúc bán, bỏ qua nhập và giao dịch đã Undo", test::testRevenueSnapshotAndUndoExclusion); passed++;
-        runCase("Demo: giữ đúng ảnh chụp trước / sau Undo và đầu vào tùy chỉnh", test::testDemoSnapshots); passed++;
+        runCase("Stack LIFO: push, peek, pop và trạng thái rỗng", m3_test::testStackPushPopPeek); passed++;
+        runCase("Nhập / xuất: tồn kho, giá trị và số giao dịch", m3_test::testStockInAndStockOut); passed++;
+        runCase("Xuất vượt tồn: từ chối 409, giữ nguyên tồn và lịch sử", m3_test::testStockOutExceedsStockRejected); passed++;
+        runCase("Undo xuất rồi nhập: khôi phục tồn, giữ lịch sử", m3_test::testUndoInAndUndoOut); passed++;
+        runCase("Undo không hợp lệ: Stack rỗng hoặc sản phẩm đã xóa", m3_test::testUndoEmptyStackAndDeletedProduct); passed++;
+        runCase("Doanh thu: giá lúc bán, bỏ qua nhập và giao dịch đã Undo", m3_test::testRevenueSnapshotAndUndoExclusion); passed++;
+        runCase("Demo: giữ đúng ảnh chụp trước / sau Undo và đầu vào tùy chỉnh", m3_test::testDemoSnapshots); passed++;
         return passed;
     }
 

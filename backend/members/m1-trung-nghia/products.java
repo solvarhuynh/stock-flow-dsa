@@ -82,7 +82,7 @@ public class products {
         return found;
     }
 
-    public hash.LookupResult lookupWithTrace(String sku) {
+    public hash_view.LookupResult lookupWithTrace(String sku) {
         if (sku == null || sku.trim().isEmpty()) {
             throw new api_error(400, "Mã SKU không được để trống.");
         }

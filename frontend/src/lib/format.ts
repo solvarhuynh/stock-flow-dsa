@@ -79,7 +79,7 @@ export const benchmarkInfo: Record<
     description: "Lấy sản phẩm có mức tồn kho thấp nhất.",
   },
   heap_topk: {
-    dsa: "heap.getTopK(10) — O(k log k)",
+    dsa: "alerts.getTopLowestStock(10) — O(k log k)",
     baseline: "Merge Sort toàn bộ danh sách — O(n log n)",
     description: "Lấy Top 10 sản phẩm tồn kho thấp nhất mà không làm thay đổi heap.",
   },

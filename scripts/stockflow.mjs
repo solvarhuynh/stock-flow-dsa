@@ -130,7 +130,7 @@ function runTests() {
 function runBenchmark(target) {
   buildBackend();
   const mainClass = ["m1", "m2"].includes(target)
-    ? "stockflow.members.m2.hash_bench"
+    ? "stockflow.benchmark.hash_bench"
     : "stockflow.benchmark.bench";
   const status = runSync("java", [
     "-Dfile.encoding=UTF-8",
