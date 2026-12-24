@@ -25,6 +25,9 @@ frontend/.tanstack/
 /data/*
 !/data/README.md
 
+# Local report drafts and reference samples
+/report/
+
 # Logs & archives
 *.log
 *.zip
