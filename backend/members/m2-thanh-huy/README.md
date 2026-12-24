@@ -38,7 +38,7 @@ java "-Dfile.encoding=UTF-8" -cp backend/build/classes stockflow.tests.m2_test
 3. **Tính đúng (30 giây):** giải thích một phép xoay trong `rebalance`, rồi chỉ kết quả kiểm tra đồng bộ Hash/AVL/Heap. Bộ kiểm tra phát hiện lỗi để nhóm sửa; nó không tự sửa dữ liệu.
 4. **Thực nghiệm (30 giây):** mở trang Đo hiệu năng, dùng kết quả đã chạy. So sánh Linear/Binary/Hash, chỉ riêng chi phí dựng bảng và sắp xếp; nêu giới hạn khi nhiều khóa va chạm.
 
-Khi mở code, tập trung **`rebalance`, `deleteNode`, `rangeSearchRecursive`, `verifyAll`**. Không chờ chạy cả benchmark ngay giữa phần demo 2 phút.
+Khi mở code, tập trung **`rebalance`, `deleteNode`, `collectRange`, `verifyAll`**. Không chờ chạy cả benchmark ngay giữa phần demo 2 phút.
 
 ## Cần trả lời được
 

@@ -74,7 +74,7 @@ public class search_bench {
         }
         double buildMs = (System.nanoTime() - buildStart) / 1_000_000.0;
 
-        // Narrow ~5% price band for realistic range query
+        // Price band matching ~25% of the products (k grows with n)
         long minPrice = 500_000L;
         long maxPrice = 950_000L;
         long checksum = 0;

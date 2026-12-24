@@ -176,7 +176,7 @@ function SystemPage() {
                   disabled={consistency.isFetching}
                 >
                   <ShieldCheck className="h-4 w-4" aria-hidden />
-                  Kiểm tra nhất quán (M1)
+                  Kiểm tra nhất quán (M2)
                 </Button>
                 <Button
                   size="sm"
@@ -223,7 +223,7 @@ function SystemPage() {
               <div className="mt-4 rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
                 <p className="flex items-center gap-1.5 font-semibold text-primary">
                   <CheckCircle2 className="h-4 w-4" aria-hidden />
-                  DataConsistencyChecker (M1):{" "}
+                  DataConsistencyChecker (M2):{" "}
                   {consistency.data.consistent
                     ? "Nhất quán hoàn toàn (0 sai lệch)"
                     : `Phát hiện ${consistency.data.issueCount} vấn đề`}
