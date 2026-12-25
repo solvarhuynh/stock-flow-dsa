@@ -1,6 +1,6 @@
 <div align="center">
   <img src="docs/assets/banner.svg" alt="StockFlow — Quản lý kho hàng" width="70%">
-  <h1>Hệ thống quản lý kho hàng</h1>
+  <h1>Đề 09: Hệ thống quản lý kho hàng</h1>
   <p><strong>Cấu trúc dữ liệu và giải thuật · HCMUTE  |  GVHD: Lê Quang Thái</strong></p>
   <p>
     <img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat&logo=openjdk&logoColor=white" alt="Java 17" height="20">

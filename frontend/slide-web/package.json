@@ -1,0 +1,27 @@
+{
+  "name": "stockflow-slides",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "code": "node scripts/extract-code.mjs",
+    "dev": "vite --port 5210",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5211"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/iosevka-charon-mono": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "shiki": "^4.8.2",
+    "typescript": "^5.8.3",
+    "vite": "^8.1.5"
+  }
+}

@@ -1,0 +1,170 @@
+[
+{
+"sku": "SF-000001",
+"name": "Chuột không dây · Mẫu 1",
+"price": 285000,
+"stock": 890,
+"reorder": 32
+},
+{
+"sku": "SF-000002",
+"name": "Bàn phím cơ · Mẫu 2",
+"price": 975000,
+"stock": 765,
+"reorder": 10
+},
+{
+"sku": "SF-000003",
+"name": "Đèn bàn LED · Mẫu 3",
+"price": 370000,
+"stock": 6,
+"reorder": 17
+},
+{
+"sku": "SF-000004",
+"name": "Bộ chia USB-C · Mẫu 4",
+"price": 460000,
+"stock": 267,
+"reorder": 35
+},
+{
+"sku": "SF-000005",
+"name": "Bộ ga giường cotton · Mẫu 5",
+"price": 900000,
+"stock": 1003,
+"reorder": 20
+},
+{
+"sku": "SF-000006",
+"name": "Thảm tập yoga · Mẫu 6",
+"price": 475000,
+"stock": 6,
+"reorder": 20
+},
+{
+"sku": "SF-000007",
+"name": "Pin sạc dự phòng 20.000 mAh · Mẫu 7",
+"price": 575000,
+"stock": 684,
+"reorder": 19
+},
+{
+"sku": "SF-000008",
+"name": "Giày chạy bộ · Mẫu 8",
+"price": 1340000,
+"stock": 370,
+"reorder": 21
+},
+{
+"sku": "SF-000009",
+"name": "Dây đồng hồ thông minh · Mẫu 9",
+"price": 185000,
+"stock": 11,
+"reorder": 31
+},
+{
+"sku": "SF-000010",
+"name": "Loa Bluetooth · Mẫu 10",
+"price": 920000,
+"stock": 4,
+"reorder": 15
+},
+{
+"sku": "SF-000011",
+"name": "Máy xay cà phê · Mẫu 11",
+"price": 1665000,
+"stock": 602,
+"reorder": 25
+},
+{
+"sku": "SF-000012",
+"name": "Lõi lọc không khí · Mẫu 12",
+"price": 560000,
+"stock": 13,
+"reorder": 17
+},
+{
+"sku": "SF-000013",
+"name": "Bình nước inox · Mẫu 13",
+"price": 255000,
+"stock": 10,
+"reorder": 12
+},
+{
+"sku": "SF-000014",
+"name": "Đệm ghế văn phòng · Mẫu 14",
+"price": 405000,
+"stock": 117,
+"reorder": 31
+},
+{
+"sku": "SF-000015",
+"name": "Nhiệt kế điện tử · Mẫu 15",
+"price": 245000,
+"stock": 998,
+"reorder": 36
+},
+{
+"sku": "SF-000016",
+"name": "Tai nghe chống ồn · Mẫu 16",
+"price": 1535000,
+"stock": 6,
+"reorder": 29
+},
+{
+"sku": "SF-000017",
+"name": "Chuột không dây · Mẫu 17",
+"price": 260000,
+"stock": 38,
+"reorder": 28
+},
+{
+"sku": "SF-000018",
+"name": "Bàn phím cơ · Mẫu 18",
+"price": 1100000,
+"stock": 891,
+"reorder": 16
+},
+{
+"sku": "SF-000019",
+"name": "Đèn bàn LED · Mẫu 19",
+"price": 435000,
+"stock": 919,
+"reorder": 39
+},
+{
+"sku": "SF-000020",
+"name": "Bộ chia USB-C · Mẫu 20",
+"price": 535000,
+"stock": 934,
+"reorder": 21
+},
+{
+"sku": "SF-000021",
+"name": "Bộ ga giường cotton · Mẫu 21",
+"price": 915000,
+"stock": 460,
+"reorder": 32
+},
+{
+"sku": "SF-000022",
+"name": "Thảm tập yoga · Mẫu 22",
+"price": 370000,
+"stock": 0,
+"reorder": 29
+},
+{
+"sku": "SF-000023",
+"name": "Pin sạc dự phòng 20.000 mAh · Mẫu 23",
+"price": 805000,
+"stock": 644,
+"reorder": 14
+},
+{
+"sku": "SF-000024",
+"name": "Giày chạy bộ · Mẫu 24",
+"price": 1200000,
+"stock": 841,
+"reorder": 22
+}
+]

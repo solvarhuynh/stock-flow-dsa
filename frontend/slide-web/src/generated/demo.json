@@ -1,0 +1,48 @@
+{
+  "kho": {
+    "src": "demo/kho.mp4",
+    "poster": "demo/kho-1.webp",
+    "duration": 54.43,
+    "marks": [
+      {
+        "t": 0,
+        "still": "demo/kho-1.webp"
+      },
+      {
+        "t": 8.98,
+        "still": "demo/kho-2.webp"
+      },
+      {
+        "t": 22.81,
+        "still": "demo/kho-3.webp"
+      },
+      {
+        "t": 38.64,
+        "still": "demo/kho-4.webp"
+      }
+    ]
+  },
+  "lab": {
+    "src": "demo/lab.mp4",
+    "poster": "demo/lab-1.webp",
+    "duration": 49.87,
+    "marks": [
+      {
+        "t": 0,
+        "still": "demo/lab-1.webp"
+      },
+      {
+        "t": 11.55,
+        "still": "demo/lab-2.webp"
+      },
+      {
+        "t": 24.68,
+        "still": "demo/lab-3.webp"
+      },
+      {
+        "t": 33.99,
+        "still": "demo/lab-4.webp"
+      }
+    ]
+  }
+}
