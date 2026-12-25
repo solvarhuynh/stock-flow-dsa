@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/banner.svg" alt="StockFlow — Quản lý kho hàng" width="70%">
   <h1>Đề 09: Hệ thống quản lý kho hàng</h1>
-  <p><strong>Cấu trúc dữ liệu và giải thuật · HCMUTE  |  GVHD: Lê Quang Thái</strong></p>
+  <p><strong>Nhóm 10</strong> · Cấu trúc dữ liệu và giải thuật · HCMUTE  |  GVHD: Lê Quang Thái</p>
   <p>
     <img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat&logo=openjdk&logoColor=white" alt="Java 17" height="20">
     <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=white" alt="React 19" height="20">
@@ -12,6 +12,11 @@
 </div>
 
 StockFlow là ứng dụng quản lý kho hàng, dùng **bảng băm, cây AVL, Min Heap và ngăn xếp tự cài đặt**.
+
+## Báo cáo và slide
+
+- Báo cáo Word: [report/NHOM10-BAO CAO CUOI KY.docx](report/NHOM10-BAO%20CAO%20CUOI%20KY.docx)
+- Slide trình bày (web, thay cho PowerPoint): <https://stockflow-nhom10.vercel.app>. Mã nguồn ở [frontend/slide-web](frontend/slide-web/).
 
 ## Giao diện
 
@@ -49,6 +54,8 @@ Lần chạy đầu, Java tự tạo bộ mẫu mô phỏng tiếng Việt nếu
 Bật **Chế độ bảo vệ → Bắt đầu trình diễn** để đi qua kịch bản demo. Các khung giải thích tự mở, nêu luồng xử lý và độ phức tạp. Tra cứu nhanh bằng `Ctrl+K`. Nên dùng bộ 24 sản phẩm khi giải thích cấu trúc và bộ 10.000 sản phẩm khi đánh giá hiệu năng.
 
 ## Thành viên nhóm
+
+**Nhóm 10**, đề tài 09: Hệ thống quản lý kho hàng.
 
 | MSSV | Họ và tên | Phạm vi phụ trách |
 | --- | --- | --- |
