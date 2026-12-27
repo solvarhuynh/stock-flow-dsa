@@ -3,11 +3,11 @@ import { framesCanBang, framesKhoang, framesXoay } from "../algo/avl";
 import { framesBam, framesRehash, framesThem, framesTim } from "../algo/hash";
 import { framesLen, framesTopK, framesXuong } from "../algo/heap";
 import { framesLifo, framesNut, framesUndo } from "../algo/stack";
-import { framesCsv, framesDoiGia } from "../algo/system";
+import { framesCsv } from "../algo/system";
 import { CodeSlide } from "../ui/CodeSlide";
 import { Demo } from "../ui/Demo";
 import { Alternatives, Complexity, Credits, Rules, Tests } from "./appendix";
-import { Architecture, Closing, Cover, Problem, Results, SyncTable, TEAM } from "./bodies";
+import { Architecture, Closing, Cover, OneProduct, Problem, Results, TEAM } from "./bodies";
 
 export type Group = "mo" | "cau-truc" | "thuat-toan" | "demo" | "danh-gia" | "phu-luc";
 export const GROUPS: { id: Group; name: string }[] = [
@@ -37,10 +37,9 @@ export const SLIDES: SlideDef[] = [
   { id: "5", group: "cau-truc", title: "Một lần xuất kho đi qua ba tầng", theme: "floor", parts: 1, secs: 40, speaker: M4[0], source: "Mục 1.3, Hình 1.1, Hình 3.4, actions.java dòng 126 đến 151", render: () => <Architecture />,
     notes: ["Đi theo sáu bước đang chạy trên hình, dùng ví dụ xuất 6 loa Bluetooth.", "Khóa đọc cho nhiều người tra cứu cùng lúc, khóa ghi cho nhập xuất chạy lần lượt.", "Cây AVL không đổi khi xuất kho vì giá không đổi.", "Tầng giao diện chỉ hiển thị, mọi số liệu đều do Java trả về."],
     qa: [["Vì sao cần khóa?", "Máy chủ có 8 luồng. Không khóa thì hai lần xuất cùng lúc có thể cùng thấy đủ hàng và làm tồn âm."]] },
-  { id: "6", group: "cau-truc", title: "Một sản phẩm, ba chỉ mục", theme: "floor", parts: 2, secs: 35, speaker: M1[0], source: "Mục 2.5, Hình 2.4, Bảng 2.1, actions.java dòng 63 đến 79",
-    render: () => <CodeSlide title={["Một sản phẩm,", "ba chỉ mục"]} who={M1[0]} id={M1[1]} parts={[{ title: "Đổi giá", cost: "Xóa rồi chèn, O(log n)", code: "sync.gia", frames: framesDoiGia }, { title: "Thao tác nào sửa chỉ mục nào", cost: "Theo Bảng 2.1", body: <SyncTable /> }]} />,
-    notes: ["Chỉ có một đối tượng trong RAM. Bảng băm, cây AVL và Min Heap cùng trỏ tới nó.", "Thứ tự bắt buộc: xóa theo giá cũ, đổi giá, chèn lại.", "Bước cuối là phản ví dụ: tìm bằng giá mới thì rẽ nhầm nhánh và nút cũ kẹt lại."],
-    qa: [["Nút AVL có lưu giá riêng không?", "Có, keyPrice và keySku được chép khi tạo nút. Vì vậy phải truyền đúng giá cũ thì mới tìm thấy nút cần xóa."], ["Ghi tệp lỗi thì sao?", "Khối catch ở dòng 83 xóa khóa mới, trả giá cũ và chèn lại, nên bộ nhớ trở về như trước."]] },
+  { id: "6", group: "cau-truc", title: "Một sản phẩm, ba chỉ mục", theme: "floor", parts: 1, secs: 25, speaker: M1[0], source: "Mục 2.5, Hình 2.4, Bảng 2.1, bộ minh họa 24 sản phẩm", render: () => <OneProduct />,
+    notes: ["Nói lướt, phần chính là thuật toán ở bốn slide sau.", "Chỉ có một đối tượng trong RAM. Bảng băm, cây AVL và Min Heap cùng trỏ tới nó.", "Đổi giá thì chỉ cây AVL xếp lại, nhập xuất thì chỉ Min Heap xếp lại. Mã hàng không đổi nên bảng băm đứng yên.", "Hình chỉ vẽ phần của mỗi cấu trúc có chứa SF-000010."],
+    qa: [["Đổi giá thì cập nhật cây AVL thế nào?", "Xóa nút theo giá cũ, đổi giá trên sản phẩm, rồi chèn lại theo giá mới. Đổi giá trước thì tìm bằng giá mới sẽ rẽ nhầm nhánh và nút cũ kẹt lại."], ["Nút AVL có lưu giá riêng không?", "Có, keyPrice và keySku được chép khi tạo nút. Vì vậy phải truyền đúng giá cũ thì mới tìm thấy nút cần xóa."], ["Ghi tệp lỗi thì sao?", "Khối catch ở dòng 83 của actions.java xóa khóa mới, trả giá cũ và chèn lại, nên bộ nhớ trở về như trước."]] },
   { id: "7", group: "thuat-toan", title: "Bảng băm: từ mã hàng tới đúng ô", theme: "floor", parts: 4, secs: 80, speaker: M1[0], source: "Mục 2.1, 3.1, Hình 2.1, 3.1, hash.java dòng 37 đến 47, 55 đến 67, 96 đến 112, 139 đến 155",
     render: () => <CodeSlide title={["Bảng băm:", "từ mã hàng tới đúng ô"]} who={M1[0]} id={M1[1]} parts={[{ title: "Băm mã", cost: "O(L), L là độ dài mã", code: "hash.bam", frames: framesBam }, { title: "Tìm", cost: "Trung bình O(1), xấu nhất O(n)", code: "hash.tim", frames: framesTim }, { title: "Thêm", cost: "Khấu hao O(1) trung bình", code: "hash.them", frames: framesThem }, { title: "Băm lại", cost: "O(n + m) mỗi lần", code: "hash.rehash", frames: framesRehash }]} />,
     notes: ["Trình tự cần nói: nhập mã, chuẩn hóa, băm, tìm trong ô, trả kết quả.", "Phần Tìm: SF-100Q và SF-0Q0Q trùng hẳn giá trị băm, nên bắt buộc so chuỗi bằng equals.", "Phần Thêm: kiểm tra trùng trước, rồi mới xét hệ số tải (n + 1) / m > 0,75.", "Phần Băm lại: phải giữ next trước khi đổi liên kết, nếu không sẽ mất phần sau của chuỗi."],

@@ -23,7 +23,7 @@ const TESTS: [string, string[]][] = [
   ["M2 Cây AVL, 9 ca", ["Mất cân bằng LL", "Mất cân bằng RR", "Mất cân bằng LR", "Mất cân bằng RL", "Trùng giá, xóa đúng một sản phẩm", "Khoảng có kết quả và khoảng rỗng", "Đổi giá xóa đúng khóa cũ", "Chèn 5.000 rồi xóa 1.000 nút", "Phát hiện dữ liệu không hợp lệ"]],
   ["M3 Ngăn xếp, 7 ca", ["Vào sau ra trước và trạng thái rỗng", "Nhập, xuất cập nhật tồn và giá trị", "Xuất vượt tồn bị từ chối", "Hoàn tác lần xuất rồi lần nhập", "Hoàn tác khi rỗng hoặc sản phẩm đã xóa", "Doanh thu theo giá lúc bán", "Kịch bản trình diễn trước và sau hoàn tác"]],
   ["M4 Min Heap, 6 ca", ["Lấy ra theo tồn tăng dần", "Tồn bằng nhau xếp theo mã", "Cập nhật và xóa phần tử ở giữa", "Top K không đổi heap chính", "Phân biệt Top K với cảnh báo", "5.000 phần tử và 500 lần cập nhật"]],
-  ["Tích hợp, 6 ca", ["Thêm, sửa, xóa và đồng bộ giá", "Nhập xuất, cảnh báo, hoàn tác, doanh thu", "Xóa sản phẩm vẫn giữ lịch sử", "Khởi động lại vẫn hoàn tác được", "Ghi tệp lỗi thì trở về trạng thái cũ", "Xác nhận hoàn tác đã cũ bị từ chối"]],
+  ["Tích hợp, 6 ca", ["Thêm, sửa, xóa và đồng bộ giá", "Nhập xuất, cảnh báo, hoàn tác, doanh thu", "Xóa sản phẩm vẫn giữ lịch sử", "Khởi động lại vẫn hoàn tác được", "Ghi tệp lỗi thì khôi phục tồn, lịch sử", "Xác nhận hoàn tác đã cũ bị từ chối"]],
 ];
 export function Tests() {
   return <div className="ap"><Title one a="35 ca kiểm thử," b="tất cả đều đạt" /><div className="tests" data-in="2">{TESTS.map(([t, l]) => <section key={t}><h2>{t}</h2><ul>{l.map((x) => <li key={x}>{x}</li>)}</ul></section>)}</div>

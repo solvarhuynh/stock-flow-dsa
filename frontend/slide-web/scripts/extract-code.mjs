@@ -27,7 +27,6 @@ const EXCERPTS = {
   "heap.len": { file: M + "m4-anh-khoi/heap.java", ranges: [[133, 142, "siftUp"], [165, 171, "void swap"]] },
   "heap.xuong": { file: M + "m4-anh-khoi/heap.java", ranges: [[145, 162, "siftDown"]] },
   "heap.topk": { file: M + "m4-anh-khoi/alerts.java", ranges: [[20, 50, "getTopLowestStock"]] },
-  "sync.gia": { file: "backend/app/actions.java", ranges: [[63, 79, "oldPrice"]] },
   "csv.hai": { file: "backend/app/inventory_csv.java", ranges: [[81, 99, "previousProducts"]] },
 };
 

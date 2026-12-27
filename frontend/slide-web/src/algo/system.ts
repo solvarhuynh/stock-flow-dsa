@@ -1,39 +1,42 @@
 import type { Frame, Item, Tone } from "./types";
 
-/** Đổi giá: một sản phẩm nằm trong ba chỉ mục. */
-export function framesDoiGia(): Frame[] {
-  type S = { v: number; id?: string; l?: S; r?: S };
-  const T = (v: number, l?: S, r?: S, id?: string): S => ({ v, l, r, id });
-  const order = [245, 285, 405, 460, 480, 560, 900, 920, 1340];
-  const L = () => T(285, T(245), T(405));
-  const full = T(460, L(), T(900, T(560), T(1340, T(920, undefined, undefined, "me"))));
-  const gone = T(460, L(), T(900, T(560), T(1340)));
-  const done = T(460, L(), T(900, T(560, T(480, undefined, undefined, "me")), T(1340)));
-  const draw = (t: S, tone: Record<number, Tone> = {}): Item[] => {
-    const out: Item[] = [];
-    const go = (n: S | undefined, d: number, p?: string) => {
-      if (!n) return; const id = n.id ?? `n${n.v}`;
-      out.push({ k: "box", id, x: 384 + order.indexOf(n.v) * 66, y: 90 + d * 112, w: 66, h: 48, d: 13, label: n.v.toLocaleString("vi-VN"), size: 23, tone: tone[n.v] ?? (n.id ? "active" : "plain"), z: n.id ? 5 : 2 });
-      if (p) out.push({ k: "edge", id: `e${id}`, a: p, b: id, kind: "tree", tone: "plain", z: 1 });
-      go(n.l, d + 1, id); go(n.r, d + 1, id);
-    };
-    go(t, 0); return out;
+/** Một sản phẩm, ba chỉ mục. Vị trí lấy từ bộ 24 sản phẩm: bảng băm 37 ô, cây AVL và heap chỉ vẽ phần có SF-000010. */
+export function framesChiMuc(): Frame[] {
+  const node = (id: string, x: number, y: number, label: string, me: boolean): Item => ({ k: "box", id, x, y, w: 68, h: 40, d: 13, label, size: 22, tone: me ? "active" : "plain", z: me ? 5 : 3, lift: me ? 34 : 0 });
+  const link = (a: string, b: string): Item => ({ k: "edge", id: `e-${b}`, a, b, kind: "tree", z: 2 });
+  const hash: Item[] = [["…23"], ["…24", "…10"], ["…11"], ["…12"]].flatMap((row, i): Item[] => [
+    { k: "text", id: `hn${i}`, x: 74, y: 76 + i * 68, text: String(32 + i), size: 24, weight: 700, tone: "ink", anchor: "end" },
+    { k: "slab", id: `hs${i}`, x: 94, y: 72 + i * 68, w: 380, h: 7, d: 18, z: 1 },
+    ...row.map((t, c) => node(`h${t}`, 160 + c * 124, 50 + i * 68, t, t === "…10")),
+  ]);
+  hash.push({ k: "edge", id: "hl", a: "h…24", b: "h…10", kind: "next", z: 2 });
+  const order = [245, 285, 405, 460, 480, 560, 900, 920, 975, 1340];
+  const avl = (price: 920 | 480): Item[] => {
+    const rows: [number, number, number?][] = [[460, 0], [285, 1, 460], [900, 1, 460], [245, 2, 285], [405, 2, 285], [560, 2, 900], [1340, 2, 900], [975, 3, 1340], price === 920 ? [920, 4, 975] : [480, 3, 560]];
+    const id = (v: number) => (v === price ? "a-me" : `a${v}`);
+    return rows.flatMap(([v, d, up]) => [node(id(v), 640 + order.indexOf(v) * 49, 44 + d * 60, v.toLocaleString("vi-VN"), v === price), ...(up ? [link(id(up), id(v))] : [])]);
   };
-  const obj = (price: string, tone: Tone = "active"): Item[] => [
-    { k: "box", id: "obj", x: 165, y: 120, w: 270, h: 132, d: 30, label: price, sub: "SF-000010, tồn 4", size: 42, tone, z: 3 },
-    { k: "text", id: "ot", x: 30, y: 24, text: "Một đối tượng sản phẩm", size: 23, weight: 700, tone: "ink", anchor: "start" },
-  ];
-  const idx = (avl: "plain" | "active" | "bad"): Item[] => [
-    { k: "slab", id: "ih", x: 30, y: 262, w: 270, h: 56, d: 12, label: "Bảng băm: mã", labelSize: 22, tone: "plain" },
-    { k: "slab", id: "ia", x: 30, y: 350, w: 270, h: 56, d: 12, label: "Cây AVL: giá, mã", labelSize: 22, tone: avl },
-    { k: "slab", id: "im", x: 30, y: 438, w: 270, h: 56, d: 12, label: "Min Heap: tồn, mã", labelSize: 22, tone: "plain" },
+  // Heap: [mã, tồn] theo vị trí 0 đến 6, 9 và 10.
+  const at: Record<number, [number, number]> = { 0: [1458, 48], 1: [1346, 122], 2: [1570, 122], 3: [1270, 196], 4: [1402, 196], 5: [1514, 196], 6: [1626, 196], 9: [1356, 270], 10: [1448, 270] };
+  const heap = (rows: Record<number, [string, number]>): Item[] => Object.entries(rows).flatMap(([k, [sku, n]]) => {
+    const i = Number(k); const up = rows[(i - 1) >> 1];
+    return [node(`m${sku}`, ...at[i], String(n), sku === "10"), ...(i ? [link(`m${up[0]}`, `m${sku}`)] : [])];
+  });
+  const before = heap({ 0: ["22", 0], 1: ["10", 4], 2: ["06", 6], 3: ["16", 6], 4: ["03", 6], 5: ["13", 10], 6: ["14", 117], 9: ["21", 460], 10: ["09", 11] });
+  const after = heap({ 0: ["22", 0], 1: ["03", 6], 2: ["06", 6], 3: ["16", 6], 4: ["09", 11], 5: ["13", 10], 6: ["14", 117], 9: ["21", 460], 10: ["10", 19] });
+  const shelf = (on: string[]): Item[] => ([["ph", 270, "Bảng băm: theo mã hàng"], ["pa", 864, "Cây AVL: theo giá bán"], ["pm", 1458, "Min Heap: theo số tồn"]] as const).flatMap(([id, x, label]): Item[] => [
+    { k: "zone", id: `z-${id}`, x: x - 270, y: 0, w: 540, h: 330, tone: "soft", z: 0 },
+    { k: "box", id, x, y: 342, w: 540, h: 50, d: 0, label, size: 28, tone: on.includes(id) ? "active" : "steel", z: 4 },
+    { k: "edge", id: `r-${id}`, a: id, b: "obj", kind: "ref", tone: on.includes(id) ? "active" : "hit", z: 2 },
+  ]);
+  const obj = (value: string, note: string): Item[] => [
+    { k: "box", id: "obj", x: 864, y: 556, w: 430, h: 104, d: 30, label: value, sub: "Loa Bluetooth SF-000010", size: 38, tone: "active", z: 6 },
+    { k: "pill", id: "note", x: 1142, y: 556, text: note, tone: "ink", anchor: "start", size: 26, z: 6 },
   ];
   return [
-    { lines: [63, 64, 65], dur: 3000, say: "Loa Bluetooth SF-000010 giá 920 nghìn. Ba chỉ mục cùng trỏ tới một đối tượng, không có bản sao. Cần giảm giá còn 480 nghìn.", items: [...obj("920.000 đ"), ...idx("plain"), ...draw(full)] },
-    { lines: [68, 69, 70], dur: 2800, say: "Bước 1: xóa nút khỏi cây AVL theo giá cũ, khi giá trong cây và giá dùng để tìm còn khớp nhau.", items: [...obj("920.000 đ"), ...idx("active"), ...draw(gone, { 1340: "steel" })] },
-    { lines: [72, 73, 74, 75, 76], dur: 2400, say: "Bước 2: đổi giá trên đối tượng. Bảng băm và Min Heap thấy ngay giá mới vì dùng chung tham chiếu.", items: [...obj("480.000 đ"), ...idx("plain"), ...draw(gone)] },
-    { lines: [77, 78], dur: 2800, say: "Bước 3: chèn lại theo giá mới. Từ 460 sang phải, từ 900 sang trái, từ 560 sang trái.", items: [...obj("480.000 đ"), ...idx("active"), ...draw(done, { 460: "steel", 900: "steel", 560: "steel" }).map((i) => (i.id === "me" ? { ...i, from: [165, 120] as [number, number], lift: 40 } as Item : i))] },
-    { lines: [69, 70], dur: 3600, say: "Nếu tìm nút cũ bằng giá mới 480 thì rẽ sang 560 và không gặp. Nút 920 kẹt lại trong cây, tìm khoảng giá sẽ trả kết quả sai.", items: [...obj("480.000 đ", "bad"), ...idx("bad"), ...draw(full, { 460: "steel", 900: "steel", 560: "steel", 920: "bad" }), { k: "pill", id: "miss", x: 648, y: 412, text: "480 không có ở nhánh này", tone: "bad", size: 22 }] },
+    { lines: [], dur: 4200, say: "Loa Bluetooth chỉ có một đối tượng trong bộ nhớ. Ba cấu trúc cùng trỏ tới nó, mỗi cấu trúc xếp theo một khóa riêng.", items: [...shelf(["ph", "pa", "pm"]), ...hash, ...avl(920), ...before, ...obj("920.000 đ, tồn 4", "một đối tượng")] },
+    { lines: [], dur: 4200, say: "Đổi giá thì chỉ cây AVL phải xếp lại. Bảng băm và Min Heap giữ nguyên chỗ.", items: [...shelf(["pa"]), ...hash, ...avl(480), ...before, ...obj("480.000 đ, tồn 4", "giảm giá")] },
+    { lines: [], dur: 4200, say: "Nhập hoặc xuất hàng thì chỉ Min Heap phải xếp lại, vì heap xếp theo số tồn.", items: [...shelf(["pm"]), ...hash, ...avl(480), ...after, ...obj("480.000 đ, tồn 19", "nhập 15 chiếc")] },
   ];
 }
 
@@ -63,7 +66,7 @@ export function framesKienTruc(): Frame[] {
     { lines: [], dur: 2400, say: "Bảng băm tìm sản phẩm theo mã, trung bình O(1).", items: [...base(["hash"]), pk(144, 374, "SF-000010")] },
     { lines: [], dur: 2800, say: "Nghiệp vụ kiểm tra đủ tồn, trừ số lượng, ghi lịch sử rồi đẩy giao dịch lên ngăn xếp.", items: [...base(["biz", "stack"]), pk(954, 374, "đẩy giao dịch")] },
     { lines: [], dur: 2400, say: "Min Heap sửa vị trí theo số tồn mới. Cây AVL không đổi vì giá không đổi.", items: [...base(["heap"]), pk(684, 374, "tồn mới")] },
-    { lines: [], dur: 3000, say: "Ghi cả hai tệp CSV, trả kết quả rồi mới nhả khóa. Nếu ghi lỗi, bộ nhớ trở về trạng thái cũ.", items: [...base(["c1", "c2"]), pk(770, 548, "ghi tệp rồi trả kết quả", "pine")] },
+    { lines: [], dur: 3000, say: "Ghi cả hai tệp CSV, trả kết quả rồi mới nhả khóa. Nếu ghi lỗi, trả lại số tồn, lịch sử, ngăn xếp và heap.", items: [...base(["c1", "c2"]), pk(770, 548, "ghi tệp rồi trả kết quả", "pine")] },
   ];
 }
 

@@ -58,7 +58,7 @@ Nếu số dòng đã lệch, `npm run code` dừng và báo đoạn cần cập
 
 Thứ tự: bìa, demo, rồi mới tới cấu trúc, thuật toán, đánh giá. Đổi thứ tự bằng cách chuyển khối trong mảng `SLIDES`, sửa lại `id` cho liên tiếp và chụp lại `public/thumbs/`.
 
-Tổng 9 phút 40 giây, chừa 20 giây cho 10 phút trình bày. Người nói và thời lượng là gợi ý theo phân công; sửa trong `src/deck/slides.tsx`. Ý chính để nói nằm trong ghi chú (phím N).
+Tổng 9 phút 30 giây, chừa 30 giây cho 10 phút trình bày. Người nói và thời lượng là gợi ý theo phân công; sửa trong `src/deck/slides.tsx`. Ý chính để nói nằm trong ghi chú (phím N).
 
 | Slide | Tiêu đề | Người nói | Thời lượng | Nguồn |
 | --- | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Tổng 9 phút 40 giây, chừa 20 giây cho 10 phút trình bày. Người nói
 | 3 | Demo: nhìn vào bên trong | Huỳnh Thanh Huy | 50 giây | Mục 4.1, Hình 4.4, A.5 đến A.9. Quay từ hệ thống thật |
 | 4 | Cùng một kho, bốn câu hỏi khác nhau | Huỳnh Trung Nghĩa | 35 giây | Mục 1.1, 1.2, Bảng 1.1, bộ minh họa 24 sản phẩm |
 | 5 | Một lần xuất kho đi qua ba tầng | Phùng Anh Khôi | 40 giây | Mục 1.3, Hình 1.1, Hình 3.4, actions.java dòng 126 đến 151 |
-| 6 | Một sản phẩm, ba chỉ mục | Huỳnh Trung Nghĩa | 35 giây | Mục 2.5, Hình 2.4, Bảng 2.1, actions.java dòng 63 đến 79 |
+| 6 | Một sản phẩm, ba chỉ mục | Huỳnh Trung Nghĩa | 25 giây | Mục 2.5, Hình 2.4, Bảng 2.1, bộ minh họa 24 sản phẩm |
 | 7 | Bảng băm: từ mã hàng tới đúng ô | Huỳnh Trung Nghĩa | 80 giây | Mục 2.1, 3.1, Hình 2.1, 3.1, hash.java dòng 37 đến 47, 55 đến 67, 96 đến 112, 139 đến 155 |
 | 8 | Cây AVL: cân bằng để tìm khoảng giá | Huỳnh Thanh Huy | 75 giây | Mục 2.2, 3.2, Hình 3.2, 3.3, avl.java dòng 67 đến 86, 89 đến 111, 209 đến 223 |
 | 9 | Ngăn xếp: hoàn tác giao dịch mới nhất | Lê Quang Huy | 60 giây | Mục 2.4, 3.4, Hình 2.3, Bảng 3.2, stack.java dòng 10 đến 18 và 23 đến 41, transactions.java |

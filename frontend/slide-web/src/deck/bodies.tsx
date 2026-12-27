@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { Frame, Item, Tone } from "../algo/types";
-import { framesKienTruc } from "../algo/system";
+import { framesChiMuc, framesKienTruc } from "../algo/system";
 import { useKeys, useSlide } from "../ui/context";
 import { usePlayer, useReducedMotion } from "../ui/hooks";
 import { LogChart } from "../ui/LogChart";
@@ -18,8 +18,8 @@ function rackFrame(): Frame {
   it.push({ k: "slab", id: "bm1", x: 40, y: 410, w: 920, h: 50, d: 54, tone: "plain", z: 1 }, { k: "slab", id: "bm2", x: 40, y: 828, w: 920, h: 50, d: 54, tone: "plain", z: 1 });
   const tag = (id: string, x: number, y: number, text: string): Item => ({ k: "text", id, x, y, text, size: 27, weight: 700, tone: "ink", anchor: "start", z: 3 });
   it.push(tag("t1", 78, 445, "Bảng băm: mã hàng"), tag("t2", 530, 445, "Cây AVL: giá bán"), tag("t3", 78, 863, "Ngăn xếp: giao dịch"), tag("t4", 530, 863, "Min Heap: số tồn"));
-  [0, 1, 2, 3].forEach((i) => it.push({ k: "slab", id: `hs${i}`, x: 92, y: 146 + i * 72, w: 356, h: 7, d: 20, tone: "plain", z: 2 }, { k: "text", id: `hn${i}`, x: 67, y: 150 + i * 72, text: String(i), size: 24, weight: 700, tone: "ink", z: 3 }));
-  it.push(box("h1", 196, 119, 74, 42, "…04"), box("h2", 196, 191, 74, 42, "…10", "active"), box("h3", 300, 191, 74, 42, "…21"), box("h4", 196, 335, 74, 42, "…07"), { k: "edge", id: "he", a: "h2", b: "h3", kind: "next", z: 3 });
+  [0, 1, 2, 3].forEach((i) => it.push({ k: "slab", id: `hs${i}`, x: 92, y: 146 + i * 72, w: 356, h: 7, d: 20, tone: "plain", z: 2 }, { k: "text", id: `hn${i}`, x: 73, y: 150 + i * 72, text: String(32 + i), size: 20, weight: 700, tone: "ink", anchor: "middle", z: 3 }));
+  it.push(box("h1", 196, 119, 74, 42, "…23"), box("h2", 196, 191, 74, 42, "…24"), box("h3", 320, 191, 74, 42, "…10", "active"), box("h4", 196, 263, 74, 42, "…11"), box("h5", 196, 335, 74, 42, "…12"), { k: "edge", id: "he", a: "h2", b: "h3", kind: "next", z: 3 });
   const tree = (p: string, nodes: [string, number, number, Tone?][], par: number[]) => { nodes.forEach(([l, x, y, t], i) => it.push(box(p + i, x, y, 84, 48, l, t, 25))); par.forEach((a, i) => { if (a >= 0) it.push({ k: "edge", id: `${p}e${i}`, a: p + a, b: p + i, kind: "tree", z: 3 }); }); };
   tree("a", [["460", 716, 122], ["285", 612, 228], ["900", 824, 228], ["245", 562, 340], ["405", 662, 340], ["560", 766, 340], ["920", 876, 340, "active"]], [-1, 0, 0, 1, 1, 2, 2]);
   [["Nhập 5", "plain"], ["Xuất 2", "plain"], ["Nhập 15", "plain"], ["Xuất 6", "active"]].forEach(([l, t], i) => it.push(box(`s${i}`, 262, 794 - i * 76, 210, 58, l, t as Tone, 28)));
@@ -85,12 +85,15 @@ export function Architecture() {
   );
 }
 
-const OPS = [["Thêm sản phẩm", "Thêm mã", "Chèn khóa", "Thêm nút", "Không đổi"], ["Đổi giá", "Không đổi", "Xóa khóa cũ, chèn khóa mới", "Không đổi", "Không đổi"], ["Nhập, xuất hàng", "Không đổi", "Không đổi", "Sửa vị trí", "Đẩy giao dịch"], ["Hoàn tác", "Không đổi", "Không đổi", "Sửa vị trí", "Lấy khỏi đỉnh"], ["Xóa sản phẩm", "Xóa mã", "Xóa khóa", "Xóa nút", "Giữ nguyên"]];
-export function SyncTable() {
+export function OneProduct() {
+  const { read } = useSlide(); const still = useReducedMotion(); const frames = useMemo(framesChiMuc, []);
+  const pl = usePlayer(frames.map((f) => f.dur ?? 2400), !still && !read);
+  useKeys({ up: () => pl.go(pl.step - 1), down: () => pl.go(pl.step + 1), play: pl.toggle, replay: pl.replay });
   return (
-    <div className="syn">
-      <Table head={["Thao tác", "Bảng băm", "Cây AVL", "Min Heap", "Ngăn xếp"]} rows={OPS} mute={["Không đổi", "Giữ nguyên"]} />
-      <p>Chỉ mục nào có khóa thay đổi thì mới phải cập nhật. Xóa sản phẩm không xóa lịch sử, nên hoàn tác giao dịch của sản phẩm đã xóa sẽ bị từ chối.</p>
+    <div className="ix">
+      <Title a="Một sản phẩm," b="ba chỉ mục" />
+      <div className="ix-map" data-in="2" data-noswipe={read || undefined}><Stage frame={frames[pl.step]} w={1728} h={616} label={`Một sản phẩm, ba chỉ mục. ${frames[pl.step].say}`} /></div>
+      <Steps frames={frames} player={pl} read={read} />
     </div>
   );
 }
