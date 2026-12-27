@@ -18,6 +18,19 @@ StockFlow là ứng dụng quản lý kho hàng, dùng **bảng băm, cây AVL, 
 - Báo cáo Word: [report/NHOM10 BAO CAO CUOI KY.docx](report/NHOM10_BAO_CAO_CUOI_KY.docx)
 - Slide trình bày: <https://stockflow-nhom10.vercel.app>.
 
+## Thành viên nhóm
+
+**Nhóm 10**, đề tài 09: Hệ thống quản lý kho hàng.
+
+| MSSV | Họ và tên | Phạm vi phụ trách |
+| --- | --- | --- |
+| 24133903 | Huỳnh Trung Nghĩa | [M1: Sản phẩm, bảng băm, tra SKU và giao diện](backend/members/m1-trung-nghia/) |
+| 25110210 | Huỳnh Thanh Huy | [M2: AVL, khoảng giá, kiểm tra chỉ mục và đo tìm kiếm](backend/members/m2-thanh-huy/) |
+| 25110211 | Lê Quang Huy | [M3: Giao dịch, Stack và doanh thu](backend/members/m3-quang-huy/) |
+| 25110244 | Phùng Anh Khôi | [M4: Min Heap, cảnh báo, HTTP và tổng quan](backend/members/m4-anh-khoi/) |
+
+Đây là trách nhiệm học, bảo trì và bảo vệ được phân lại, không phải xác nhận tác giả lịch sử. Tích hợp được chia theo nghiệp vụ trong [kế hoạch](docs/PLAN.md#5-phân-công-4-thành-viên); các thay đổi có hỗ trợ AI được khai báo trong [tài liệu tham khảo](docs/REFERENCES.md).
+
 ## Giao diện
 
 ![Giao diện tổng quan StockFlow với dữ liệu mô phỏng tiếng Việt](docs/assets/interface-preview.png)
@@ -52,19 +65,6 @@ Lần chạy đầu, Java tự tạo bộ mẫu mô phỏng tiếng Việt nếu
 - **Đo hiệu năng:** chạy phép đo thật trên JVM và so sánh với phương pháp cơ sở.
 
 Bật **Chế độ bảo vệ → Bắt đầu trình diễn** để đi qua kịch bản demo. Các khung giải thích tự mở, nêu luồng xử lý và độ phức tạp. Tra cứu nhanh bằng `Ctrl+K`. Nên dùng bộ 24 sản phẩm khi giải thích cấu trúc và bộ 10.000 sản phẩm khi đánh giá hiệu năng.
-
-## Thành viên nhóm
-
-**Nhóm 10**, đề tài 09: Hệ thống quản lý kho hàng.
-
-| MSSV | Họ và tên | Phạm vi phụ trách |
-| --- | --- | --- |
-| 24133903 | Huỳnh Trung Nghĩa | [M1: Sản phẩm, bảng băm, tra SKU và giao diện](backend/members/m1-trung-nghia/) |
-| 25110210 | Huỳnh Thanh Huy | [M2: AVL, khoảng giá, kiểm tra chỉ mục và đo tìm kiếm](backend/members/m2-thanh-huy/) |
-| 25110211 | Lê Quang Huy | [M3: Giao dịch, Stack và doanh thu](backend/members/m3-quang-huy/) |
-| 25110244 | Phùng Anh Khôi | [M4: Min Heap, cảnh báo, HTTP và tổng quan](backend/members/m4-anh-khoi/) |
-
-Đây là trách nhiệm học, bảo trì và bảo vệ được phân lại, không phải xác nhận tác giả lịch sử. Tích hợp được chia theo nghiệp vụ trong [kế hoạch](docs/PLAN.md#5-phân-công-4-thành-viên); các thay đổi có hỗ trợ AI được khai báo trong [tài liệu tham khảo](docs/REFERENCES.md).
 
 ## Cấu trúc dự án
 
