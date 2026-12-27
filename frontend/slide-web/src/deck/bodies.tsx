@@ -6,6 +6,7 @@ import { usePlayer, useReducedMotion } from "../ui/hooks";
 import { LogChart } from "../ui/LogChart";
 import { Stage } from "../ui/Stage";
 import { Steps } from "../ui/Steps";
+import { Title } from "../ui/Title";
 
 export const TEAM = [["Huỳnh Trung Nghĩa", "24133903"], ["Huỳnh Thanh Huy", "25110210"], ["Lê Quang Huy", "25110211"], ["Phùng Anh Khôi", "25110244"]] as const;
 
@@ -53,7 +54,7 @@ export function Problem() {
   const rows = [["Mã hàng", "SF-000010"], ["Giá bán", "920.000 đ"], ["Số tồn", "4 chiếc"], ["Giao dịch mới nhất", "Xuất 6"]];
   return (
     <div className="pb">
-      <h1 data-in="1">Cùng một kho, bốn câu hỏi khác nhau</h1>
+      <Title a="Cùng một kho," b="bốn câu hỏi khác nhau" />
       <div className="crate" data-in="2">
         <p className="crate-n">Loa Bluetooth</p>
         <dl>{rows.map(([a, b], i) => <div key={a} data-on={ASK[part].f === i}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
@@ -62,7 +63,7 @@ export function Problem() {
       <ol className="asks">
         {ASK.map((a, i) => <li key={a.q} data-in={String(i + 2)}><button onClick={() => setPart(i)} aria-current={i === part ? "step" : undefined}><i>{i + 1}</i><b>{a.q}</b><span>Tìm theo {a.key.toLowerCase()}</span><strong>{a.ds}</strong><em>{a.cost}</em></button></li>)}
       </ol>
-      <p className="pb-foot" data-in="6">Nếu chỉ dùng một mảng, câu nào cũng phải duyệt lại cả kho 10.000 sản phẩm. Hệ thống đã chạy đủ 6 chức năng bắt buộc và 2 chức năng nâng cao.</p>
+      <p className="pb-foot" data-in="6">Nếu chỉ dùng một mảng, câu nào cũng phải duyệt lại cả kho 10.000 sản phẩm.</p>
     </div>
   );
 }
@@ -74,7 +75,7 @@ export function Architecture() {
   useKeys({ up: () => pl.go(pl.step - 1), down: () => pl.go(pl.step + 1), play: pl.toggle, replay: pl.replay });
   return (
     <div className="ar">
-      <h1 data-in="1">Một lần xuất kho đi qua ba tầng</h1>
+      <Title a="Một lần xuất kho" b="đi qua ba tầng" />
       <div className="ar-map" data-noswipe={read || undefined}><Stage frame={frames[pl.step]} w={1190} h={690} label={`Kiến trúc ba tầng. ${frames[pl.step].say}`} /></div>
       <div className="ar-side" data-in="3">
         <ol>{FLOW.map((t, i) => <li key={t}><button onClick={() => pl.go(i)} aria-current={i === pl.step ? "step" : undefined} data-done={i < pl.step || undefined}><i>{i + 1}</i>{t}</button></li>)}</ol>
@@ -113,7 +114,7 @@ export function Results() {
   const { part, setPart } = useSlide(); const r = RES[part];
   return (
     <div className="rs">
-      <h1 data-in="1">Số đo có khớp với Big-O không?</h1>
+      <Title a="Số đo có khớp" b="với Big-O không?" />
       <div className="tabs" role="tablist" data-in="2">{RES.map((x, i) => <button key={x.tab} role="tab" aria-selected={i === part} onClick={() => setPart(i)}><i>{i + 1}</i>{x.tab}</button>)}</div>
       <div className="rs-l" key={part} data-in="2"><p className="big">{r.big}</p><p className="vs">{r.vs}</p><ul>{r.more.map((m) => <li key={m}>{m}</li>)}</ul></div>
       <div className="rs-r" key={`c${part}`} data-in="3"><LogChart xs={XS} series={r.s} lo={r.lo} hi={r.hi} caption={r.cap} /></div>
@@ -127,8 +128,8 @@ export function Closing() {
     <div className="end">
       <h1><span className="mask"><span>Cảm ơn đã</span></span><span className="mask"><span>lắng nghe</span></span></h1>
       <div className="end-c">
-        <section data-in="3"><h2>Đã làm được</h2><ul><li>Đủ 8 chức năng trên kho 10.000 sản phẩm.</li><li>Bốn cấu trúc tự viết, 35 trên 35 ca kiểm thử đạt.</li><li>Kiểm tra nhất quán không thấy sai lệch giữa ba chỉ mục sau khi sửa giá, nhập, xuất, hoàn tác và khởi động lại.</li></ul></section>
-        <section data-in="4"><h2>Còn hạn chế</h2><ul><li>Mỗi lần nhập xuất ghi lại cả hai tệp. Hướng xử lý: ghi thêm nhật ký vào cuối tệp.</li><li>Chưa chịu được mất điện giữa hai lần thay tệp. Hướng xử lý: phục hồi từ nhật ký.</li><li>djb2 không chống được mã cố ý trùng giá trị băm. Hướng xử lý: thêm bước xáo trộn ngẫu nhiên.</li></ul></section>
+        <section data-in="3"><h2>Đã làm được</h2><ul><li>Đủ 8 chức năng trên kho 10.000 sản phẩm.</li><li>Bốn cấu trúc tự viết, 35 trên 35 ca kiểm thử đạt.</li><li>Ba chỉ mục luôn khớp nhau sau mỗi thao tác đã thử.</li></ul></section>
+        <section data-in="4"><h2>Còn hạn chế</h2><ul><li>Mỗi lần nhập xuất ghi lại cả hai tệp. Hướng tới: ghi nối nhật ký.</li><li>Chưa chịu được mất điện giữa hai lần thay tệp. Hướng tới: phục hồi từ nhật ký.</li><li>djb2 không chống được mã cố ý trùng giá trị băm. Hướng tới: xáo trộn ngẫu nhiên.</li></ul></section>
       </div>
       <p className="end-q" data-in="5">Mời thầy cô và các bạn đặt câu hỏi. Phụ lục có bảng độ phức tạp, ca kiểm thử và nguồn tham khảo.</p>
       <div className="end-r"><Rack /></div>

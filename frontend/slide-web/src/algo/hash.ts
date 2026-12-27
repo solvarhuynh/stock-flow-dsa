@@ -86,9 +86,9 @@ export function framesThem(): Frame[] {
 /** 4. Băm lại: rải từng nút sang bảng lớn hơn. */
 export function framesRehash(): Frame[] {
   const f: Frame[] = [];
-  const left: RackOpt = { x: 10, y: 60, row: 100, w: 470, bh: 46, bw: 108, gap: 30, size: 21, prefix: "old" };
+  const left: RackOpt = { x: 24, y: 60, row: 100, w: 456, bh: 46, bw: 108, gap: 30, size: 21, prefix: "old" };
   const right: RackOpt = { x: 545, y: 14, row: 48, w: 390, bh: 34, bw: 108, gap: 32, size: 20, prefix: "new" };
-  const cap = (a: string, b: string): Item[] => [{ k: "text", id: "ca", x: 10, y: 40, text: a, size: 24, weight: 700, tone: "ink", anchor: "start" }, { k: "text", id: "cb", x: 545, y: 24, text: b, size: 24, weight: 700, tone: "pine", anchor: "start" }];
+  const cap = (a: string, b: string): Item[] => [{ k: "text", id: "ca", x: 24, y: 40, text: a, size: 24, weight: 700, tone: "ink", anchor: "start" }, { k: "text", id: "cb", x: 545, y: 24, text: b, size: 24, weight: 700, tone: "pine", anchor: "start" }];
   let oldT = T4.map((c) => [...c]); let newT = emptyTable(M2);
   f.push({ lines: [139, 140, 141], dur: 2400, say: "Cấp mảng mới 11 ô, còn trống. Bảng cũ 4 ô vẫn giữ nguyên ba sản phẩm trong ô 1.", items: [...cap("Bảng cũ, m = 4", "Bảng mới, m = 11"), ...rack(oldT, { ...left, on: 1 }), ...rack(newT, right)] });
   for (const key of T4[1]) {

@@ -3,6 +3,7 @@ import demo from "../generated/demo.json";
 import { useKeys, useSlide } from "./context";
 import { useReducedMotion } from "./hooks";
 import { Icon } from "./Icon";
+import { Title } from "./Title";
 
 export interface Mark { title: string; note: string }
 type Clip = { src: string; poster: string; duration: number; marks: { t: number; still: string }[] };
@@ -10,7 +11,7 @@ const CLIPS = demo as Record<string, Clip>;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** Slide demo: danh sách mốc bên trái, video quay từ hệ thống thật bên phải. */
-export function Demo({ clip, title, marks, live }: { clip: string; title: string; marks: Mark[]; live: string }) {
+export function Demo({ clip, title, marks, live }: { clip: string; title: [string, string]; marks: Mark[]; live: string }) {
   const { part, setPart } = useSlide(); const c = CLIPS[clip]; const still = useReducedMotion();
   const v = useRef<HTMLVideoElement>(null); const [time, setTime] = useState(c.marks[part]?.t ?? 0);
   const [playing, setPlaying] = useState(false); const [bad, setBad] = useState(false); const [zoom, setZoom] = useState(false);
@@ -35,11 +36,11 @@ export function Demo({ clip, title, marks, live }: { clip: string; title: string
 
   const screen = bad
     ? <figure className="fallback"><img src={c.marks[part].still} alt={`${marks[part].title}: ${marks[part].note}`} /><figcaption>Không phát được video, đang hiện ảnh chụp của mốc này.</figcaption></figure>
-    : <video ref={v} src={c.src} poster={c.poster} muted playsInline preload="auto" onTimeUpdate={onTime} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setBad(true)} onClick={toggle} aria-label={`Video quay sẵn: ${title}`} />;
+    : <video ref={v} src={c.src} poster={c.poster} muted playsInline preload="auto" onTimeUpdate={onTime} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setBad(true)} onClick={toggle} aria-label={`Video quay sẵn: ${title.join(" ")}`} />;
   return (
     <div className="dm" data-zoom={zoom || undefined}>
       <div className="dm-side">
-        <h1 data-in="1">{title}</h1>
+        <Title a={title[0]} b={title[1]} />
         <ol className="marks" data-in="2">
           {marks.map((m, i) => {
             const pr = i < part ? 1 : i > part ? 0 : Math.min(1, Math.max(0, (time - c.marks[i].t) / (end(i) - c.marks[i].t)));
@@ -54,8 +55,10 @@ export function Demo({ clip, title, marks, live }: { clip: string; title: string
         <p className="live" data-in="3"><a href={live} target="_blank" rel="noreferrer">Mở demo trực tiếp <Icon n="out" s={20} /></a><span>Cần chạy npm run dev trên máy trình bày.</span></p>
       </div>
       <div className="laptop" data-in="4" data-noswipe>
+        <div className="tilt">
         <div className="lid">{screen}<span className="tag">Video quay sẵn từ hệ thống thật, {mmss(time)} / {mmss(c.duration)}</span></div>
         <div className="deck-base" />
+        </div>
         {zoom && <button className="unzoom" onClick={() => setZoom(false)} autoFocus><Icon n="close" s={24} />Thu nhỏ</button>}
       </div>
     </div>

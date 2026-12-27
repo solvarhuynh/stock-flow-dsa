@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Ctx, type KeyMap } from "./ui/context";
+import { Backdrop } from "./ui/Backdrop";
 import { Icon } from "./ui/Icon";
 import { Overlay } from "./ui/Overlay";
 import { useReducedMotion } from "./ui/hooks";
@@ -93,6 +94,7 @@ export function App() {
   return (
     <div className="app" data-mode={read ? "read" : "stage"} data-theme={slide.theme} data-slide={slide.id}>
       <main ref={main} className="canvas" style={read ? undefined : { transform: `translate(-50%, -50%) scale(${scale})` }}>
+        {!read && <Backdrop i={pos.i} n={SLIDES.length} />}
         <header className="top">
           <button className="brand" onClick={() => go(0)} aria-label="Về trang bìa"><img src="hcmute-logo.webp" alt="" width={44} height={53} /><span>StockFlow</span></button>
           <nav aria-label="Nhóm nội dung">{GROUPS.map((g) => { const on = slide.group === g.id; return <button key={g.id} aria-current={on ? "true" : undefined} onClick={() => go(SLIDES.findIndex((s) => s.group === g.id))}>{g.name}</button>; })}</nav>

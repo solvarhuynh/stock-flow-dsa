@@ -7,26 +7,28 @@ import { Icon } from "./Icon";
 import { Overlay } from "./Overlay";
 import { Stage } from "./Stage";
 import { Steps } from "./Steps";
+import { Title } from "./Title";
 
 export interface CodePart { title: string; cost: string; code?: CodeId; frames?: () => Frame[]; body?: React.ReactNode }
-interface Props { title: string; who?: string; id?: string; parts: CodePart[] }
+interface Props { title: [string, string]; who?: string; id?: string; parts: CodePart[] }
 
 /** Khung chung cho slide giải thích mã: tab phần, mã nguồn bên trái, mô hình chạy đồng bộ bên phải. */
 export function CodeSlide({ title, who, id, parts }: Props) {
-  const { part, setPart } = useSlide(); const p = parts[part] ?? parts[0];
+  const { part, setPart, read } = useSlide(); const p = parts[part] ?? parts[0];
   return (
     <div className="cs">
-      <header className="cs-head" data-in="1">
-        <h1>{title}</h1>
-        {who && <p className="who"><b>{who}</b>{id && <span>{id}</span>}</p>}
+      <header className="cs-head">
+        <Title a={title[0]} b={title[1]} />
+        {!read && <p className="cost" data-in="2">{p.cost}</p>}
+        {who && <p className="who" data-in="2"><b>{who}</b>{id && <span>{id}</span>}</p>}
       </header>
       {parts.length > 1 && (
         <div className="tabs" role="tablist" data-in="2">
           {parts.map((x, i) => <button key={x.title} role="tab" aria-selected={i === part} onClick={() => setPart(i)}><i>{i + 1}</i>{x.title}</button>)}
-          <span className="cost">{p.cost}</span>
+          {read && <span className="cost">{p.cost}</span>}
         </div>
       )}
-      {parts.length === 1 && <p className="cost solo" data-in="2">{p.cost}</p>}
+      {parts.length === 1 && read && <p className="cost solo" data-in="2">{p.cost}</p>}
       {p.frames && p.code ? <Runner key={part} part={p} /> : <div className="cs-body wide" key={part} data-in="3">{p.body}</div>}
     </div>
   );
