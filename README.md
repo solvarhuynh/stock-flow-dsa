@@ -29,8 +29,6 @@ StockFlow là ứng dụng quản lý kho hàng, dùng **bảng băm, cây AVL, 
 | 25110211 | Lê Quang Huy | [M3: Giao dịch, Stack và doanh thu](backend/members/m3-quang-huy/) |
 | 25110244 | Phùng Anh Khôi | [M4: Min Heap, cảnh báo, HTTP và tổng quan](backend/members/m4-anh-khoi/) |
 
-Đây là trách nhiệm học, bảo trì và bảo vệ được phân lại, không phải xác nhận tác giả lịch sử. Tích hợp được chia theo nghiệp vụ trong [kế hoạch](docs/PLAN.md#5-phân-công-4-thành-viên); các thay đổi có hỗ trợ AI được khai báo trong [tài liệu tham khảo](docs/REFERENCES.md).
-
 ## Giao diện
 
 ![Giao diện tổng quan StockFlow với dữ liệu mô phỏng tiếng Việt](docs/assets/interface-preview.png)
