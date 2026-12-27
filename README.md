@@ -15,8 +15,8 @@ StockFlow là ứng dụng quản lý kho hàng, dùng **bảng băm, cây AVL, 
 
 ## Báo cáo và slide
 
-- Báo cáo Word: [report/NHOM10_BAO_CAO_CUOI_KY.docx](report/NHOM10_BAO_CAO_CUOI_KY.docx)
-- Slide trình bày (web, thay cho PowerPoint): <https://stockflow-nhom10.vercel.app>. Mã nguồn ở [frontend/slide-web](frontend/slide-web/).
+- Báo cáo Word: [report/NHOM10 BAO CAO CUOI KY.docx](report/NHOM10_BAO_CAO_CUOI_KY.docx)
+- Slide trình bày: <https://stockflow-nhom10.vercel.app>.
 
 ## Giao diện
 
